@@ -2,7 +2,7 @@
 
 **Source:** [Artificial Analysis](https://artificialanalysis.ai)\
 **Last Updated:** 2026-12-07\
-**Models Tracked:** 166 leading LLMs\
+**Models Tracked:** 167 leading LLMs\
 **Intelligence Index Version:** v5.0.2 (see [current update](#intelligence-index-v502-december-2026) and [v5 migration notes](#intelligence-index-v5-october-2026))
 
 **Agent maintenance:** Start with the tracked [AI Models Maintenance guide](../../docs/AI_MODELS_MAINTENANCE.md) for setup, model additions, variants/defaults, parser troubleshooting, validation, and release instructions. This file is the metric reference, not the full operational checklist.
@@ -98,13 +98,13 @@ The December refresh adopts AA's published v5.0.2 methodology for every tracked 
 
 The four category weights remain 25% each. Local Coding is now `(0.6 × frontierCode20 + 0.4 × terminalbenchV41) × 100`; missing 4.1 never falls back to 4.0. The schema preserves `terminalbenchV40` as a separate legacy field and adds `terminalbenchV41`, sourced from `terminalBench41` or its same-version aliases. `intelligenceIndexVersion` is `5.0.2`, and the local category versions are `local-v5.0.2`. The source guard checks both available evaluation-list locations, including `intelligenceIndexCostPerTask.evaluations`, for the exact current nine-evaluation suite.
 
-This batch adds Tencent Hy4 Flash, Qwen4 35B A3B (xhigh), GLM-5.4 (max and low), MiniMax-M4 (max), and Ling 3.2 Flash. Only GLM Max is visible by default; Low is selectable and temporarily enabled with Family view. The other four new releases are default-visible. GLM's two efforts retain their own evaluation costs; never copy the header's Max cost to Low. GLM High is not included because the requested scope was Max and Low. No existing model is removed.
+This batch adds Tencent Hy4 Flash, Qwen4 35B A3B (xhigh), GLM-5.4 (max, high, and low), MiniMax-M4 (max), and Ling 3.2 Flash. Within GLM, only Max is visible by default; High/Low are selectable and temporarily enabled with Family view, connected Low → High → Max. The other four new releases are default-visible. GLM's three efforts retain their own evaluation costs; never copy the header's Max cost to another effort. High was added in the user's same-day follow-up after verification in full HTML and RSC objects. No existing model is removed.
 
-The December 7 snapshot has 166 records, 100 overall Intelligence Index scores, and 97 evaluation costs. All 160 prior records are retained, with no losses in overall/category scores or token-price coverage. AA now marks Tencent Hy4 as open weights and explicitly labels GLM-5.3-Flash as Max; both metadata changes were verified in full HTML and RSC objects. These are dated source observations, not future sync thresholds.
+The December 7 snapshot, including the High follow-up, has 167 records, 101 overall Intelligence Index scores, and 98 evaluation costs. All 160 original records and the six initial additions are retained, with no losses in overall/category scores or token-price coverage. AA now marks Tencent Hy4 as open weights and explicitly labels GLM-5.3-Flash as Max; both metadata changes were verified in full HTML and RSC objects. These are dated source observations, not future sync thresholds.
 
-Ling's token prices and Intelligence Index evaluation costs are absent from both full source layouts. Its scores remain available in score-only rankings, while cost plots disclose the missing data. None of the six new records has Code2Video-AA results. AA also omits MiniMax-M3's detailed Code2Video row: its verified current model-page Elo/interval are retained, but the previously estimated benchmark costs become null, as with the existing Nemotron exception. Unexpected missing rows still fail closed.
+Ling's token prices and Intelligence Index evaluation costs are absent from both full source layouts. Its scores remain available in score-only rankings, while cost plots disclose the missing data. None of the seven new records has Code2Video-AA results. AA also omits MiniMax-M3's detailed Code2Video row: its verified current model-page Elo/interval are retained, but the previously estimated benchmark costs become null, as with the existing Nemotron exception. Unexpected missing rows still fail closed.
 
-Filter version 23 adds GLM Low to the default-hidden set. The existing union migration retains saved hidden IDs but can reapply defaults to other explicitly enabled, default-hidden variants; it does not reset the user's saved selection. Family view remains temporary and restores the normal selection when turned off.
+Filter version 23 added GLM Low to the default-hidden set; version 24 adds High without changing Max's visibility. The existing union migration retains saved hidden IDs but can reapply defaults to other explicitly enabled, default-hidden variants; it does not reset the user's saved selection. Family view remains temporary and restores the normal selection when turned off.
 
 ---
 

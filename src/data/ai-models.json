@@ -1,7 +1,7 @@
 {
-  "lastUpdated": "2026-12-07T14:31:51.210968",
-  "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-pro?models=gpt-5-4-mini,gpt-oss-120b,gpt-5-5,gpt-5-4,gpt-5-6-terra-xhigh,gpt-5-6-sol-xhigh,gpt-5-6-luna-xhigh,gpt-5-6-terra,gpt-5-6-terra-high,gpt-5-6-terra-medium,gpt-5-6-terra-low,gpt-5-6-terra-non-reasoning,gpt-5-6-sol,gpt-5-6-sol-high,gpt-5-6-sol-medium,gpt-5-6-sol-low,gpt-5-6-sol-non-reasoning,gpt-5-6-luna,gpt-5-6-luna-high,gpt-5-6-luna-medium,gpt-5-6-luna-low,gpt-5-6-luna-non-reasoning,gpt-6-sol,gpt-6-sol-xhigh,gpt-6-sol-high,gpt-6-sol-medium,gpt-6-sol-low,gpt-6-sol-non-reasoning,gpt-6-1-sol,gpt-6-1-sol-xhigh,gpt-6-1-sol-high,gpt-6-1-sol-medium,gpt-6-1-sol-low,gpt-6-1-terra,gpt-6-1-terra-xhigh,gpt-6-1-terra-high,gpt-6-1-terra-medium,gpt-6-1-terra-low,gpt-6-1-terra-non-reasoning,gpt-6-2-sol,gpt-6-2-sol-xhigh,gpt-6-2-sol-high,gpt-6-2-sol-medium,gpt-6-2-sol-low,gpt-6-2-astra,gpt-6-2-astra-xhigh,gpt-6-2-astra-high,gpt-6-2-astra-medium,gpt-6-2-astra-low,gpt-6-luna,gpt-6-luna-xhigh,gpt-6-luna-high,gpt-6-luna-medium,gpt-6-luna-low,gpt-6-luna-non-reasoning,gpt-6-astra,gpt-6-astra-xhigh,gpt-6-astra-high,gpt-6-astra-medium,gpt-6-astra-low,muse-spark,muse-spark-1-2,muse-spark-1-3,muse-spark-1-3-xhigh,muse-spark-open,muse-ember,muse-ember-xhigh,muse-wonder,muse-wonder-full,gemini-3-1-pro-preview,gemini-3-5-flash,gemini-3-6-flash,gemini-3-7-flash,gemini-3-7-flash-medium,gemini-3-7-flash-low,gemini-3-8-flash,gemini-3-8-flash-medium,gemini-3-8-flash-low,gemini-4-argon,gemini-4-carbon,gemini-4-hydrogen,gemini-4-hydrogen-high,gemini-4-hydrogen-medium,gemini-4-hydrogen-low,gemini-4-neon,gemini-4-neon-high,gemini-4-neon-medium,gemini-4-neon-low,claude-sonnet-4-6-adaptive,claude-sonnet-5,claude-sonnet-5-5,claude-sonnet-5-5-xhigh,claude-sonnet-5-5-high,claude-sonnet-5-5-medium,claude-sonnet-5-5-low,claude-haiku-5-5,claude-haiku-5-5-xhigh,claude-haiku-5-5-high,claude-haiku-5-5-medium,claude-haiku-5-5-low,claude-opus-4-7,claude-opus-4-8,claude-opus-5,claude-opus-5-5,claude-opus-5-5-xhigh,claude-opus-5-5-high,claude-opus-5-5-medium,claude-opus-5-5-low,deepseek-v4-flash,deepseek-v4-flash-vision,deepseek-v4-pro,deepseek-v4-1-flash,deepseek-v4-1-flash-1017,deepseek-v3-2-reasoning,grok-4-20,grok-4-3,grok-4-5,grok-4-6,grok-4-7,grok-4-7-high,minimax-m2-7,minimax-m3,minimax-m3-1-flash,minimax-m4,nvidia-nemotron-3-super-120b-a12b,nvidia-nemotron-3-ultra-550b-a55b,kimi-k2-6,kimi-k3,kimi-k3-1-pro,mimo-v2-omni,mimo-v2-5-pro,mimo-v2-5-0424,mimo-v2-pro,mimo-v2-6-pro,mimo-v2-6-flash,glm-5-1,qwen3-6-plus,qwen3-7-max,qwen3-7-plus,qwen3-8-max,qwen3-8-2-4t-a95b,qwen3-8-27b,qwen4-35b-a3b,claude-4-5-sonnet-thinking,claude-opus-4-6-adaptive,minimax-m2-5,kimi-k2-5,kimi-k2-7-code,glm-5-2,glm-5-3,glm-5-3-flash,glm-5-4,glm-5-4-low,claude-fable-5,claude-fable-5-1,claude-fable-5-1-medium,claude-fable-5-1-xhigh,claude-fable-5-2,claude-fable-5-2-xhigh,claude-fable-5-2-high,claude-fable-5-2-medium,claude-fable-5-2-low,hy3,tencent-hy4,tencent-hy4-flash,ling-3-2-flash&intelligence=coding-index&intelligence-index-cost=intelligence-vs-cost",
-  "modelCount": 166,
+  "lastUpdated": "2026-12-07T14:41:20.997584",
+  "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-pro?models=gpt-5-4-mini,gpt-oss-120b,gpt-5-5,gpt-5-4,gpt-5-6-terra-xhigh,gpt-5-6-sol-xhigh,gpt-5-6-luna-xhigh,gpt-5-6-terra,gpt-5-6-terra-high,gpt-5-6-terra-medium,gpt-5-6-terra-low,gpt-5-6-terra-non-reasoning,gpt-5-6-sol,gpt-5-6-sol-high,gpt-5-6-sol-medium,gpt-5-6-sol-low,gpt-5-6-sol-non-reasoning,gpt-5-6-luna,gpt-5-6-luna-high,gpt-5-6-luna-medium,gpt-5-6-luna-low,gpt-5-6-luna-non-reasoning,gpt-6-sol,gpt-6-sol-xhigh,gpt-6-sol-high,gpt-6-sol-medium,gpt-6-sol-low,gpt-6-sol-non-reasoning,gpt-6-1-sol,gpt-6-1-sol-xhigh,gpt-6-1-sol-high,gpt-6-1-sol-medium,gpt-6-1-sol-low,gpt-6-1-terra,gpt-6-1-terra-xhigh,gpt-6-1-terra-high,gpt-6-1-terra-medium,gpt-6-1-terra-low,gpt-6-1-terra-non-reasoning,gpt-6-2-sol,gpt-6-2-sol-xhigh,gpt-6-2-sol-high,gpt-6-2-sol-medium,gpt-6-2-sol-low,gpt-6-2-astra,gpt-6-2-astra-xhigh,gpt-6-2-astra-high,gpt-6-2-astra-medium,gpt-6-2-astra-low,gpt-6-luna,gpt-6-luna-xhigh,gpt-6-luna-high,gpt-6-luna-medium,gpt-6-luna-low,gpt-6-luna-non-reasoning,gpt-6-astra,gpt-6-astra-xhigh,gpt-6-astra-high,gpt-6-astra-medium,gpt-6-astra-low,muse-spark,muse-spark-1-2,muse-spark-1-3,muse-spark-1-3-xhigh,muse-spark-open,muse-ember,muse-ember-xhigh,muse-wonder,muse-wonder-full,gemini-3-1-pro-preview,gemini-3-5-flash,gemini-3-6-flash,gemini-3-7-flash,gemini-3-7-flash-medium,gemini-3-7-flash-low,gemini-3-8-flash,gemini-3-8-flash-medium,gemini-3-8-flash-low,gemini-4-argon,gemini-4-carbon,gemini-4-hydrogen,gemini-4-hydrogen-high,gemini-4-hydrogen-medium,gemini-4-hydrogen-low,gemini-4-neon,gemini-4-neon-high,gemini-4-neon-medium,gemini-4-neon-low,claude-sonnet-4-6-adaptive,claude-sonnet-5,claude-sonnet-5-5,claude-sonnet-5-5-xhigh,claude-sonnet-5-5-high,claude-sonnet-5-5-medium,claude-sonnet-5-5-low,claude-haiku-5-5,claude-haiku-5-5-xhigh,claude-haiku-5-5-high,claude-haiku-5-5-medium,claude-haiku-5-5-low,claude-opus-4-7,claude-opus-4-8,claude-opus-5,claude-opus-5-5,claude-opus-5-5-xhigh,claude-opus-5-5-high,claude-opus-5-5-medium,claude-opus-5-5-low,deepseek-v4-flash,deepseek-v4-flash-vision,deepseek-v4-pro,deepseek-v4-1-flash,deepseek-v4-1-flash-1017,deepseek-v3-2-reasoning,grok-4-20,grok-4-3,grok-4-5,grok-4-6,grok-4-7,grok-4-7-high,minimax-m2-7,minimax-m3,minimax-m3-1-flash,minimax-m4,nvidia-nemotron-3-super-120b-a12b,nvidia-nemotron-3-ultra-550b-a55b,kimi-k2-6,kimi-k3,kimi-k3-1-pro,mimo-v2-omni,mimo-v2-5-pro,mimo-v2-5-0424,mimo-v2-pro,mimo-v2-6-pro,mimo-v2-6-flash,glm-5-1,qwen3-6-plus,qwen3-7-max,qwen3-7-plus,qwen3-8-max,qwen3-8-2-4t-a95b,qwen3-8-27b,qwen4-35b-a3b,claude-4-5-sonnet-thinking,claude-opus-4-6-adaptive,minimax-m2-5,kimi-k2-5,kimi-k2-7-code,glm-5-2,glm-5-3,glm-5-3-flash,glm-5-4,glm-5-4-high,glm-5-4-low,claude-fable-5,claude-fable-5-1,claude-fable-5-1-medium,claude-fable-5-1-xhigh,claude-fable-5-2,claude-fable-5-2-xhigh,claude-fable-5-2-high,claude-fable-5-2-medium,claude-fable-5-2-low,hy3,tencent-hy4,tencent-hy4-flash,ling-3-2-flash&intelligence=coding-index&intelligence-index-cost=intelligence-vs-cost",
+  "modelCount": 167,
   "intelligenceIndexVersion": "5.0.2",
   "metricVersions": {
     "codingIndex": "local-v5.0.2",
@@ -3872,6 +3872,73 @@
       "intelligenceRank": 57
     },
     {
+      "id": "glm-5-4-high",
+      "name": "GLM-5.4 (High)",
+      "shortName": "GLM-5.4 (high)",
+      "provider": "Z AI",
+      "intelligenceIndex": 35.8564967801431,
+      "codingIndex": 29.538676767676762,
+      "knowledgeWorkIndex": 50.33607707826076,
+      "scienceIndex": 29.914285714285704,
+      "generalIndex": 33.63424756034926,
+      "agenticIndex": null,
+      "mathIndex": null,
+      "inputPrice": 1.4,
+      "outputPrice": 4.4,
+      "cacheInputPrice": 0.26,
+      "blendedPrice": 0.9019999999999999,
+      "costToRunIndex": 2189.043765684146,
+      "costPerTask": 3.3018272707974075,
+      "isOpenWeights": false,
+      "releaseDate": "2026-12-02",
+      "contextWindow": 1000000,
+      "url": "https://artificialanalysis.ai/models/glm-5-4-high",
+      "gpqa": null,
+      "aime": null,
+      "aime25": null,
+      "humaneval": null,
+      "livecodebench": null,
+      "scicode": null,
+      "mmluPro": null,
+      "math500": null,
+      "hle": null,
+      "gdpval": null,
+      "gdpvalNormalized": null,
+      "ifbench": null,
+      "tau2": null,
+      "terminalbenchHard": null,
+      "critpt": null,
+      "mmmuPro": 0.757225433526012,
+      "multilingualAA": null,
+      "omniscience": 1.3333333333333333,
+      "omniscienceAccuracy": 0.351,
+      "omniscienceHallucinationRate": 0.5202876219825372,
+      "lcr": null,
+      "tauBanking": null,
+      "terminalbenchV21": null,
+      "terminalbenchV40": null,
+      "terminalbenchV41": 0.373737373737374,
+      "frontierCode20": 0.24315303030303,
+      "terminalbenchScience": 0.195238095238095,
+      "hleDiamond": 0.25,
+      "critptV2Hard": 0.455,
+      "gdpPdfAllPass": 0.204,
+      "mlcrOverall": null,
+      "analystAgent": null,
+      "automationBench": 0.6301488539130379,
+      "enterpriseOpsGym": null,
+      "harveyLabAllPass": null,
+      "apexAgents": null,
+      "itBenchSre": null,
+      "briefcaseElo": 1621.77,
+      "code2videoElo": null,
+      "code2videoEloInterval": null,
+      "code2videoCostToRun": null,
+      "code2videoCostPerTask": null,
+      "intelligenceIndexIsEstimated": null,
+      "intelligenceRank": 58
+    },
+    {
       "id": "grok-4-7",
       "name": "Grok 4.7 (Xhigh)",
       "shortName": "Grok 4.7 (xhigh)",
@@ -3939,7 +4006,7 @@
       "code2videoCostToRun": 72.753798,
       "code2videoCostPerTask": 0.6381912105263158,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 58
+      "intelligenceRank": 59
     },
     {
       "id": "grok-4-7-high",
@@ -4006,7 +4073,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 59
+      "intelligenceRank": 60
     },
     {
       "id": "gpt-6-1-sol-low",
@@ -4073,7 +4140,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 60
+      "intelligenceRank": 61
     },
     {
       "id": "claude-opus-5-5-low",
@@ -4140,7 +4207,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 61
+      "intelligenceRank": 62
     },
     {
       "id": "claude-haiku-5-5-xhigh",
@@ -4207,7 +4274,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 62
+      "intelligenceRank": 63
     },
     {
       "id": "tencent-hy4",
@@ -4274,7 +4341,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 63
+      "intelligenceRank": 64
     },
     {
       "id": "muse-ember-xhigh",
@@ -4341,7 +4408,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 64
+      "intelligenceRank": 65
     },
     {
       "id": "qwen3-8-max",
@@ -4411,7 +4478,7 @@
       "code2videoCostToRun": 28.518108,
       "code2videoCostPerTask": 0.2501588421052632,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 65
+      "intelligenceRank": 66
     },
     {
       "id": "ling-3-2-flash",
@@ -4478,7 +4545,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 66
+      "intelligenceRank": 67
     },
     {
       "id": "deepseek-v4-1-flash-1017",
@@ -4545,7 +4612,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 67
+      "intelligenceRank": 68
     },
     {
       "id": "gpt-5-6-terra",
@@ -4612,7 +4679,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 68
+      "intelligenceRank": 69
     },
     {
       "id": "glm-5-3",
@@ -4682,7 +4749,7 @@
       "code2videoCostToRun": 40.5335672,
       "code2videoCostPerTask": 0.35555760701754385,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 69
+      "intelligenceRank": 70
     },
     {
       "id": "glm-5-4-low",
@@ -4749,7 +4816,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 70
+      "intelligenceRank": 71
     },
     {
       "id": "claude-sonnet-5-5-medium",
@@ -4816,7 +4883,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 71
+      "intelligenceRank": 72
     },
     {
       "id": "gemini-3-8-flash",
@@ -4886,7 +4953,7 @@
       "code2videoCostToRun": 14.14236975,
       "code2videoCostPerTask": 0.124055875,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 72
+      "intelligenceRank": 73
     },
     {
       "id": "gpt-6-1-terra-non-reasoning",
@@ -4953,7 +5020,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 73
+      "intelligenceRank": 74
     },
     {
       "id": "gemini-3-8-flash-medium",
@@ -5020,7 +5087,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 74
+      "intelligenceRank": 75
     },
     {
       "id": "claude-haiku-5-5-high",
@@ -5087,7 +5154,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 75
+      "intelligenceRank": 76
     },
     {
       "id": "mimo-v2-6-pro",
@@ -5157,7 +5224,7 @@
       "code2videoCostToRun": 3.0013246949999997,
       "code2videoCostPerTask": 0.026327409605263155,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 76
+      "intelligenceRank": 77
     },
     {
       "id": "gpt-6-1-terra-low",
@@ -5224,7 +5291,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 77
+      "intelligenceRank": 78
     },
     {
       "id": "minimax-m3-1-flash",
@@ -5291,7 +5358,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 78
+      "intelligenceRank": 79
     },
     {
       "id": "gpt-6-luna",
@@ -5361,7 +5428,7 @@
       "code2videoCostToRun": 2.6989225,
       "code2videoCostPerTask": 0.023674758771929826,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 79
+      "intelligenceRank": 80
     },
     {
       "id": "glm-5-3-flash",
@@ -5431,7 +5498,7 @@
       "code2videoCostToRun": 2.66315295,
       "code2videoCostPerTask": 0.023360990789473686,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 80
+      "intelligenceRank": 81
     },
     {
       "id": "gemini-4-hydrogen-low",
@@ -5498,7 +5565,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 81
+      "intelligenceRank": 82
     },
     {
       "id": "mimo-v2-6-flash",
@@ -5568,7 +5635,7 @@
       "code2videoCostToRun": 1.21618014,
       "code2videoCostPerTask": 0.010668246842105263,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 82
+      "intelligenceRank": 83
     },
     {
       "id": "claude-sonnet-5-5-low",
@@ -5635,7 +5702,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 83
+      "intelligenceRank": 84
     },
     {
       "id": "muse-spark-open",
@@ -5702,7 +5769,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 84
+      "intelligenceRank": 85
     },
     {
       "id": "qwen4-35b-a3b",
@@ -5769,7 +5836,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 85
+      "intelligenceRank": 86
     },
     {
       "id": "claude-haiku-5-5-medium",
@@ -5836,7 +5903,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 86
+      "intelligenceRank": 87
     },
     {
       "id": "tencent-hy4-flash",
@@ -5903,7 +5970,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 87
+      "intelligenceRank": 88
     },
     {
       "id": "gpt-5-6-luna",
@@ -5970,7 +6037,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 88
+      "intelligenceRank": 89
     },
     {
       "id": "gpt-6-luna-xhigh",
@@ -6037,7 +6104,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 89
+      "intelligenceRank": 90
     },
     {
       "id": "deepseek-v4-pro",
@@ -6104,7 +6171,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 90
+      "intelligenceRank": 91
     },
     {
       "id": "gemini-3-8-flash-low",
@@ -6171,7 +6238,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 91
+      "intelligenceRank": 92
     },
     {
       "id": "gpt-6-luna-high",
@@ -6238,7 +6305,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 92
+      "intelligenceRank": 93
     },
     {
       "id": "qwen3-8-27b",
@@ -6308,7 +6375,7 @@
       "code2videoCostToRun": 15.7617195,
       "code2videoCostPerTask": 0.13826069736842106,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 93
+      "intelligenceRank": 94
     },
     {
       "id": "minimax-m3",
@@ -6378,7 +6445,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 94
+      "intelligenceRank": 95
     },
     {
       "id": "claude-haiku-5-5-low",
@@ -6445,7 +6512,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 95
+      "intelligenceRank": 96
     },
     {
       "id": "gpt-6-luna-medium",
@@ -6512,7 +6579,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 96
+      "intelligenceRank": 97
     },
     {
       "id": "nvidia-nemotron-3-ultra-550b-a55b",
@@ -6582,7 +6649,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 97
+      "intelligenceRank": 98
     },
     {
       "id": "gpt-6-luna-low",
@@ -6649,7 +6716,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 98
+      "intelligenceRank": 99
     },
     {
       "id": "gpt-6-luna-non-reasoning",
@@ -6716,7 +6783,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 99
+      "intelligenceRank": 100
     },
     {
       "id": "gpt-oss-120b",
@@ -6783,7 +6850,7 @@
       "code2videoCostToRun": null,
       "code2videoCostPerTask": null,
       "intelligenceIndexIsEstimated": null,
-      "intelligenceRank": 100
+      "intelligenceRank": 101
     },
     {
       "id": "claude-4-5-sonnet-thinking",

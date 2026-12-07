@@ -135,7 +135,7 @@ def check_effort_families(browser, url):
         ("OpenAI", "GPT-6.2 Sol", "max", 5),
         ("OpenAI", "GPT-6.2 Astra", "max", 5),
         ("Google", "Gemini 4 Neon", "xhigh", 4),
-        ("Z AI", "GLM-5.4", "max", 2),
+        ("Z AI", "GLM-5.4", "max", 3),
     ]
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = context.new_page()
@@ -182,7 +182,7 @@ def check_effort_families(browser, url):
 
 def check_new_releases(browser, url):
     """Verify the December batch, including unpriced Ling's score-only state."""
-    ids = {"tencent-hy4-flash", "qwen4-35b-a3b", "glm-5-4", "glm-5-4-low",
+    ids = {"tencent-hy4-flash", "qwen4-35b-a3b", "glm-5-4", "glm-5-4-high", "glm-5-4-low",
            "minimax-m4", "ling-3-2-flash"}
     releases = [model for model in MODELS if model["id"] in ids]
     assert len(releases) == len(ids)
@@ -192,7 +192,9 @@ def check_new_releases(browser, url):
     page.get_by_role("button", name="Models", exact=True).click()
     for model in releases:
         button = page.locator(f'#model-filter-content button[data-model-id="{model["id"]}"]')
-        assert button.get_attribute("aria-pressed") == ("false" if model["id"] == "glm-5-4-low" else "true")
+        assert button.get_attribute("aria-pressed") == (
+            "false" if model["id"] in {"glm-5-4-high", "glm-5-4-low"} else "true"
+        )
     normal = [model for model in MODELS if model["id"] not in DEFAULT_HIDDEN]
     saved = page.evaluate("localStorage.getItem('hiddenModelIds')")
     page.get_by_role("button", name="Family view off", exact=True).click()
@@ -268,7 +270,7 @@ def main():
             check_effort_families(browser, args.url)
             print("PASS: GPT-6.2/Neon/GLM-5.4 highest-effort defaults, connected variants, exact cost tooltips, score rankings and current index labels")
             check_new_releases(browser, args.url)
-            print("PASS: six new records, default visibility, Terminal-Bench 4.1, Ling missing-cost/score states, score-only rankings and selection restore")
+            print("PASS: seven new records, default visibility, Terminal-Bench 4.1, Ling missing-cost/score states, score-only rankings and selection restore")
             browser.close()
     finally:
         if server:

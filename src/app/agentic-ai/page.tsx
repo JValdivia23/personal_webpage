@@ -915,9 +915,10 @@ function ModelFilterPanel({
 // On version mismatch, the saved selection is merged with the new defaults
 // (preserving saved hidden IDs, but reapplying default-hidden IDs). On version match, the saved
 // selection is loaded as-is.
-const FILTER_VERSION = 23;
+const FILTER_VERSION = 24;
 const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
-  // GLM-5.4 — Max by default; Low is available individually and in Family view.
+  // GLM-5.4 — Max by default; High/Low are available individually and in Family view.
+  "glm-5-4-high",
   "glm-5-4-low",
   // GPT-5.6 Sol variants (high/medium/low/non-reasoning hidden; max visible, xhigh hidden)
   "gpt-5-6-sol-high",
