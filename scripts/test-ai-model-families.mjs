@@ -89,7 +89,29 @@ test('current dataset keeps Terra, Sol, Gemini and fallback variants separate an
   assert.deepEqual(sortModelsByEffort(find('Gemini 3.8 Flash').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high']);
   assert.deepEqual(sortModelsByEffort(find('Gemini 4 Hydrogen').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high', 'xhigh']);
   assert.deepEqual(sortModelsByEffort(find('Gemini 4 Neon').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high', 'xhigh']);
+  assert.deepEqual(sortModelsByEffort(find('GLM-5.4').models).map(m => modelFamilyInfo(m).effort), ['low', 'max']);
   assert.ok(find('Claude Opus 5.5').models.every(m => modelFamilyInfo(m).effort.includes('fallback')));
+});
+
+test('December releases keep highest-effort defaults and GLM Low expands only in family view', () => {
+  const { models } = JSON.parse(readFileSync(new URL('../src/data/ai-models.json', import.meta.url)));
+  const page = readFileSync(new URL('../src/app/agentic-ai/page.tsx', import.meta.url), 'utf8');
+  const block = page.split('const DEFAULT_HIDDEN_IDS')[1].split(']);')[0];
+  const hidden = new Set([...block.matchAll(/"([^"]+)"/g)].map(match => match[1]));
+  const visibleIds = ['tencent-hy4-flash', 'qwen4-35b-a3b', 'glm-5-4', 'minimax-m4', 'ling-3-2-flash'];
+  for (const id of [...visibleIds, 'glm-5-4-low']) assert.ok(models.some(m => m.id === id), id);
+  for (const id of visibleIds) assert.ok(!hidden.has(id), `${id} should be visible by default`);
+  assert.ok(hidden.has('glm-5-4-low'));
+  const glm = models.filter(m => m.id === 'glm-5-4' || m.id === 'glm-5-4-low');
+  const selected = glm.filter(m => !hidden.has(m.id));
+  assert.deepEqual(selected.map(m => m.id), ['glm-5-4']);
+  assert.deepEqual(new Set(expandSelectedModelFamilies(models, selected).map(m => m.id)),
+    new Set(['glm-5-4', 'glm-5-4-low']));
+  assert.deepEqual(selected.map(m => m.id), ['glm-5-4'], 'family expansion must not mutate normal selection');
+  for (const key of ['costToRunIndex', 'costPerTask']) {
+    assert.ok(glm.every(m => typeof m[key] === 'number' && m[key] > 0));
+    assert.notEqual(glm[0][key], glm[1][key], `GLM efforts must retain their own ${key}`);
+  }
 });
 
 test('defaults show only the highest effort within enabled effort families, and family view expands them', () => {

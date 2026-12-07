@@ -1,9 +1,9 @@
 # AI Model Benchmark Metrics Documentation
 
 **Source:** [Artificial Analysis](https://artificialanalysis.ai)\
-**Last Updated:** 2026-11-18\
-**Models Tracked:** 160 leading LLMs\
-**Intelligence Index Version:** v5.0.1 (see [patch update](#intelligence-index-v501-november-2026) and [v5 migration notes](#intelligence-index-v5-october-2026))
+**Last Updated:** 2026-12-07\
+**Models Tracked:** 166 leading LLMs\
+**Intelligence Index Version:** v5.0.2 (see [current update](#intelligence-index-v502-december-2026) and [v5 migration notes](#intelligence-index-v5-october-2026))
 
 **Agent maintenance:** Start with the tracked [AI Models Maintenance guide](../../docs/AI_MODELS_MAINTENANCE.md) for setup, model additions, variants/defaults, parser troubleshooting, validation, and release instructions. This file is the metric reference, not the full operational checklist.
 
@@ -19,14 +19,14 @@ The overall Intelligence Index is published by Artificial Analysis. The four cat
 - **What it measures:** Overall model intelligence across reasoning, knowledge, maths and programming.
 - **Scale:** Higher is better. The scale depends on the evaluation suite; scores from different index versions are not directly comparable. Read current leaders from the JSON rather than a fixed example.
 - **How it's calculated:** AA's published score across nine evaluations; four equally weighted categories. We do not reconstruct the overall score from the local categories.
-- **Included benchmarks (v5 — October 2026):** AA-Briefcase v1.1, AutomationBench-AA, GDP.pdf, FrontierCode 2.0, Terminal-Bench 4.0, Terminal-Bench-Science 0.1, CritPt v2 hard subset, AA-Omniscience v1.1, HLE-Diamond.
+- **Included benchmarks (v5.0.2):** AA-Briefcase v1.1, AutomationBench-AA, GDP.pdf, FrontierCode 2.0, Terminal-Bench 4.1, Terminal-Bench-Science 0.1, CritPt v2 hard subset, AA-Omniscience v1.1, HLE-Diamond.
 - **Category breakdown:**
   - **Knowledge Work (25%):** AA-Briefcase v1.1 15%, AutomationBench-AA 5%, GDP.pdf 5%
-  - **Coding (25%):** FrontierCode 2.0 15%, Terminal-Bench 4.0 10%
+  - **Coding (25%):** FrontierCode 2.0 15%, Terminal-Bench 4.1 10%
   - **Science (25%):** Terminal-Bench-Science 15%, CritPt v2 hard subset 10%
   - **General (25%):** AA-Omniscience v1.1 accuracy 10% + non-hallucination 5%, HLE-Diamond 10%
 - **Changes from v4.3:** Removed GDPval-AA, SciCode, and AA-LCR; added FrontierCode 2.0 and Terminal-Bench-Science; upgraded HLE, CritPt, and AA-Omniscience. GDP.pdf's weight changed from 10% to 5%. Scores and evaluation costs are not directly comparable across index versions.
-- **v5.0.1 patch:** AA incorporated grading robustness improvements from the CritPt authors and regraded all models on CritPt v2. The nine evaluations, weights, and local category formulas are unchanged. The current sync records this exact patch version; earlier snapshots are not a controlled longitudinal comparison.
+- **v5.0.2 patch:** Terminal-Bench 4.1 replaces 4.0 with improved verifiers, and FrontierCode 2.0 is regraded with an updated trajectory scanner and judge review. Category weights are unchanged; local Coding now requires 4.1. The prior v5.0.1 patch regraded CritPt v2. The current sync requires the exact v5.0.2 source version; earlier snapshots are not a controlled longitudinal comparison.
 - **Methodology:** 60% of v5 is based on private test sets or held-out answers. The suite is primarily text-based and English-language, but HLE-Diamond includes 272 image questions. Consult the current methodology for each evaluation's tools, harness, and normalization.
 - **Why it matters:** The single best metric for comparing overall model capability.
 - **Official page:** https://artificialanalysis.ai/methodology/intelligence-benchmarking
@@ -34,9 +34,9 @@ The overall Intelligence Index is published by Artificial Analysis. The four cat
 ### Coding Index
 - **What it measures:** Programming and software development capabilities.
 - **Scale:** Higher is better (0–100)
-- **How it's calculated:** `(0.6 × frontierCode20 + 0.4 × terminalbenchV40) × 100`.
-- **⚠️ Derived field:** `codingIndex` is a local v5 category reconstruction. Both components are required. Never fall back to `frontierCode` (v1.1), SciCode, or an unversioned source composite. The prior v4.3 formula was `(0.5 × terminalbenchV40 + 0.5 × scicode) × 100`; it must not be compared as the same scale.
-- **Included benchmarks:** FrontierCode 2.0 (132 private repository tasks, 3 attempts) and Terminal-Bench 4.0 (66 tasks, pass@1 over 3 repeats).
+- **How it's calculated:** `(0.6 × frontierCode20 + 0.4 × terminalbenchV41) × 100`.
+- **⚠️ Derived field:** `codingIndex` is a local v5.0.2 category reconstruction. Both current components are required. Never fall back to Terminal-Bench 4.0, `frontierCode` (v1.1), SciCode, or an unversioned source composite. v5.0/v5.0.1 used 4.0; the prior v4.3 formula was `(0.5 × terminalbenchV40 + 0.5 × scicode) × 100`. These are not controlled comparisons on the same scale.
+- **Included benchmarks:** Regraded FrontierCode 2.0 (132 private repository tasks, 3 attempts) and Terminal-Bench 4.1 (66 tasks, pass@1 over 3 repeats).
 - **Why it matters:** Critical for developers choosing models for code generation, debugging, and software engineering tasks.
 - **Official page:** https://artificialanalysis.ai/methodology/intelligence-benchmarking
 
@@ -50,7 +50,7 @@ The overall Intelligence Index is published by Artificial Analysis. The four cat
 ### Science Index
 - **Field:** `scienceIndex`.
 - **Formula:** `(0.6 × terminalbenchScience + 0.4 × critptV2Hard) × 100`.
-- **Missing inputs:** Both components are required. Legacy CritPt and Terminal-Bench 4.0 are not substitutes.
+- **Missing inputs:** Both components are required. Legacy CritPt and Terminal-Bench 4.0/4.1 are not substitutes.
 
 ### General Index
 - **Field:** `generalIndex`.
@@ -92,9 +92,25 @@ Consult AA's current methodology for index-level Elo freezing and normalization.
 
 ---
 
+## Intelligence Index v5.0.2 (December 2026)
+
+The December refresh adopts AA's published v5.0.2 methodology for every tracked model. Terminal-Bench 4.1 keeps 4.0's 66 tasks, instructions, and agent environments while improving verifier reliability and resistance to reward hacking. Previously evaluated 4.0 runs are regraded from saved output with the 4.1 verifiers, not rerun. FrontierCode 2.0 retains its tasks but is regraded with Cognition's updated trajectory scanner and LLM judge review of attempts with advisory findings.
+
+The four category weights remain 25% each. Local Coding is now `(0.6 × frontierCode20 + 0.4 × terminalbenchV41) × 100`; missing 4.1 never falls back to 4.0. The schema preserves `terminalbenchV40` as a separate legacy field and adds `terminalbenchV41`, sourced from `terminalBench41` or its same-version aliases. `intelligenceIndexVersion` is `5.0.2`, and the local category versions are `local-v5.0.2`. The source guard checks both available evaluation-list locations, including `intelligenceIndexCostPerTask.evaluations`, for the exact current nine-evaluation suite.
+
+This batch adds Tencent Hy4 Flash, Qwen4 35B A3B (xhigh), GLM-5.4 (max and low), MiniMax-M4 (max), and Ling 3.2 Flash. Only GLM Max is visible by default; Low is selectable and temporarily enabled with Family view. The other four new releases are default-visible. GLM's two efforts retain their own evaluation costs; never copy the header's Max cost to Low. GLM High is not included because the requested scope was Max and Low. No existing model is removed.
+
+The December 7 snapshot has 166 records, 100 overall Intelligence Index scores, and 97 evaluation costs. All 160 prior records are retained, with no losses in overall/category scores or token-price coverage. AA now marks Tencent Hy4 as open weights and explicitly labels GLM-5.3-Flash as Max; both metadata changes were verified in full HTML and RSC objects. These are dated source observations, not future sync thresholds.
+
+Ling's token prices and Intelligence Index evaluation costs are absent from both full source layouts. Its scores remain available in score-only rankings, while cost plots disclose the missing data. None of the six new records has Code2Video-AA results. AA also omits MiniMax-M3's detailed Code2Video row: its verified current model-page Elo/interval are retained, but the previously estimated benchmark costs become null, as with the existing Nemotron exception. Unexpected missing rows still fail closed.
+
+Filter version 23 adds GLM Low to the default-hidden set. The existing union migration retains saved hidden IDs but can reapply defaults to other explicitly enabled, default-hidden variants; it does not reset the user's saved selection. Family view remains temporary and restores the normal selection when turned off.
+
+---
+
 ## Intelligence Index v5.0.1 (November 2026)
 
-The November 17 refresh follows AA's published v5.0.1 methodology: grading robustness improvements and a regrade of all models on CritPt v2, with no change to the evaluation suite or category weights. `intelligenceIndexVersion` is `5.0.1` and the four local category versions are `local-v5.0.1`. The overall score remains AA's published result, not a recomputed average. The sync requires the exact source version, so a label such as v5.0.10 cannot silently satisfy a v5.0.1 check.
+The November 17 refresh followed AA's published v5.0.1 methodology: grading robustness improvements and a regrade of all models on CritPt v2, with no change to the evaluation suite or category weights. That snapshot recorded `intelligenceIndexVersion: "5.0.1"` and `local-v5.0.1` category versions. The overall score remained AA's published result, not a recomputed average. Exact source-version checks prevented a label such as v5.0.10 from satisfying v5.0.1.
 
 The refresh adds all five efforts of GPT-6.2 Sol and GPT-6.2 Astra. Max is visible by default; Family view enables each selected family's other reasoning efforts. Sol's xhigh/high/medium/low pricing and evaluation costs were initially absent in both full HTML and RSC model objects. A later same-day source update supplied them, and all five Sol variants can now be plotted and connected in each cost mode. Their evaluation-weighted costs per task round to max $1.01, xhigh $0.65, high $0.56, medium $0.41, low $0.18. The dataset retains the full source precision. The shared $2 input / $10 output token prices do not imply equal costs per task: effort changes token usage. Never substitute the family header's max task cost for another effort's result.
 
@@ -119,6 +135,7 @@ The JSON records `intelligenceIndexVersion` and `metricVersions`. The sync verif
 
 ### FrontierCode 2.0
 - 132 private open-source repository-change tasks, 3 attempts in Stirrup; failing blocking checks or looking up the solution scores zero, otherwise weighted rubric scoring.
+- **Current grading:** v5.0.2 regrades existing attempts using an updated trajectory scanner and LLM judge review of advisory findings.
 - **Weight:** v5 Coding, 15% overall.
 - **Official:** https://artificialanalysis.ai/evaluations/frontiercode-2-0
 
@@ -295,11 +312,18 @@ The following fields are retained in the JSON schema for backward compatibility 
 
 ## Continuing Components & Additional Evals
 
-### Terminal-Bench v4.0 (`terminalbenchV40`)
+### Terminal-Bench v4.1 (`terminalbenchV41`)
+- **What it measures:** The same 66 tasks, instructions, and agent environments as 4.0, with improved verifiers. Existing 4.0 outputs are regraded, not rerun.
+- **Scale:** 0.0 to 1.0 (accuracy, pass@1 over 3 repeats)
+- **Implementation:** mini-swe-agent, at most 500 steps. All verification tests must pass in an isolated verifier container; verifier timeouts count as failures.
+- **Part of:** Intelligence Index v5.0.2 (Coding, 10%).
+- **Official page:** https://artificialanalysis.ai/evaluations/terminalbench-4-1
+
+### Terminal-Bench v4.0 (`terminalbenchV40`, legacy)
 - **What it measures:** 66 terminal-based agentic tasks scored by a test-suite pass/fail (pass@1, 3 repeats).
 - **Scale:** 0.0 to 1.0 (accuracy)
-- **Part of:** Intelligence Index v5 (Coding, 10%; unchanged from v4.3)
-- **Official page:** https://artificialanalysis.ai/methodology/intelligence-benchmarking#terminal-bench-v4-0
+- **Status:** Part of Intelligence Index v4.3 through v5.0.1 (Coding, 10%); superseded by 4.1 in v5.0.2. Retained separately, never substituted for current results.
+- **Official page:** https://artificialanalysis.ai/evaluations/terminalbench-4-0
 
 ### GDP.pdf (`gdpPdfAllPass`)
 - **What it measures:** Free-form answers grounded in a long PDF — 100 tasks across 10 domains, 5 repeats. Headline metric is all-pass rate.
@@ -491,6 +515,7 @@ AA pages can now carry full model rows in `initialModels[]`, while other pages s
 | --- | --- |
 | `terminalbenchV21`, `terminalBench21`, `terminalbench_v2_1` | `terminalbenchV21` |
 | `terminalbenchV40`, `terminalBench40`, `terminalbench_v4_0` | `terminalbenchV40` |
+| `terminalbenchV41`, `terminalBench41`, `terminalbench_v4_1` | `terminalbenchV41` |
 | `harveyLab`, `harveyLabAllPass` | `harveyLabAllPass` |
 
 The v5 migration explicitly added `terminalBenchScience` and other new evaluations through the schema/UI workflow above. They are not aliases or substitutes for legacy fields. Reference-only `initialModels[]` arrays fall back to a full matching `currentModel`; JSON decoding has no arbitrary array-size limit.

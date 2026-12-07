@@ -54,6 +54,7 @@ interface AIModel {
   tauBanking: number | null;
   terminalbenchV21: number | null;
   terminalbenchV40: number | null;
+  terminalbenchV41: number | null;
   frontierCode20: number | null;
   terminalbenchScience: number | null;
   hleDiamond: number | null;
@@ -117,6 +118,7 @@ const PROVIDER_COLORS: Record<string, string> = {
   'Xiaomi': '#ff6900',
   'Z AI': '#6366f1',
   'Tencent': '#0052d9',
+  'InclusionAI': '#a855f7',
   'Unknown': '#9ca3af',
 };
 

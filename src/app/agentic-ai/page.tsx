@@ -58,6 +58,7 @@ const PROVIDER_COLORS: Record<string, string> = {
   Xiaomi: "#ff6900",
   "Z AI": "#6366f1",
   Tencent: "#0052d9",
+  InclusionAI: "#a855f7",
   SpaceXAI: "#6b7280",
   Unknown: "#9ca3af",
 };
@@ -87,17 +88,17 @@ const METRICS: MetricDef[] = [
     testBadge: `AA v${aiModels.intelligenceIndexVersion}`,
     scale: "Higher is better; compare only within the same index version",
     fullDescription:
-      `Artificial Analysis Intelligence Index v${aiModels.intelligenceIndexVersion} incorporates nine evaluations in four equally weighted categories: Knowledge Work 25% (AA-Briefcase v1.1 15%, AutomationBench-AA 5%, GDP.pdf 5%); Coding 25% (FrontierCode 2.0 15%, Terminal-Bench 4.0 10%); Science 25% (Terminal-Bench-Science 0.1 15%, CritPt v2 hard subset 10%); General 25% (AA-Omniscience v1.1 accuracy 10% and non-hallucination 5%, HLE-Diamond 10%). v5.0.1 incorporates CritPt v2 grading robustness improvements and regrades all models; the evaluations, weights, and local category formulas are unchanged. 60% of the index uses private test sets or held-out answers. GDPval-AA, SciCode, and AA-LCR were removed from the index. We use AA's published overall score, not an average of our local category reconstructions. Scores and evaluation costs are not directly comparable with v4.3. Models without a current score remain tracked and unranked; missing is not zero.`,
+      `Artificial Analysis Intelligence Index v${aiModels.intelligenceIndexVersion} incorporates nine evaluations in four equally weighted categories: Knowledge Work 25% (AA-Briefcase v1.1 15%, AutomationBench-AA 5%, GDP.pdf 5%); Coding 25% (FrontierCode 2.0 15%, Terminal-Bench 4.1 10%); Science 25% (Terminal-Bench-Science 0.1 15%, CritPt v2 hard subset 10%); General 25% (AA-Omniscience v1.1 accuracy 10% and non-hallucination 5%, HLE-Diamond 10%). v5.0.2 replaces Terminal-Bench 4.0 with 4.1's updated verifiers and regrades FrontierCode 2.0 with an updated trajectory scanner and judge review. Category weights are unchanged; local Coding now requires Terminal-Bench 4.1. 60% of the index uses private test sets or held-out answers. GDPval-AA, SciCode, and AA-LCR were removed from the index. We use AA's published overall score, not an average of our local category reconstructions. Scores and evaluation costs should only be compared within the same index version. Models without a current score remain tracked and unranked; missing is not zero.`,
     officialUrl: "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
   },
   {
     key: "codingIndex",
     label: "Coding Ability",
-    description: "Locally derived v5 category: 60% FrontierCode 2.0 + 40% Terminal-Bench 4.0",
+    description: "Locally derived v5 category: 60% FrontierCode 2.0 + 40% Terminal-Bench 4.1",
     testBadge: "Local v5",
     scale: "Higher is better (0–100)",
     fullDescription:
-      "Locally derived from Intelligence Index v5's Coding category: (60% FrontierCode 2.0 + 40% Terminal-Bench 4.0) × 100, reflecting their 15% and 10% overall weights. Both component scores are required. FrontierCode 2.0 uses 132 private repository-change tasks with three attempts in Stirrup; Terminal-Bench 4.0 uses 66 terminal tasks with pass@1 over three repeats. This is not an official published composite and is not AA's separate Coding Agent Index. It does not fall back to FrontierCode 1.1 or the retired SciCode-based v4.3 formula.",
+      "Locally derived from Intelligence Index v5.0.2's Coding category: (60% FrontierCode 2.0 + 40% Terminal-Bench 4.1) × 100, reflecting their 15% and 10% overall weights. Both current component scores are required. FrontierCode 2.0 uses 132 private repository-change tasks with three attempts in Stirrup, regraded with the updated trajectory scanner and judge review. Terminal-Bench 4.1 uses the same 66 tasks as 4.0 with improved verifiers, scoring pass@1 over three repeats. This is not an official published composite and is not AA's separate Coding Agent Index. It never substitutes Terminal-Bench 4.0, FrontierCode 1.1, or the retired SciCode-based v4.3 formula.",
     officialUrl: "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
   },
   {
@@ -117,7 +118,7 @@ const METRICS: MetricDef[] = [
     testBadge: "Local v5",
     scale: "Higher is better (0–100)",
     fullDescription:
-      "Locally derived as (60% Terminal-Bench-Science 0.1 + 40% CritPt v2 hard subset) × 100, matching their 15% and 10% overall v5 weights. Both scores are required. Tests terminal-based scientific research workflows and difficult physics problems solved with a Python tool. This is not an official published composite and never substitutes legacy CritPt or Terminal-Bench 4.0 for these separate evaluations.",
+      "Locally derived as (60% Terminal-Bench-Science 0.1 + 40% CritPt v2 hard subset) × 100, matching their 15% and 10% overall v5 weights. Both scores are required. Tests terminal-based scientific research workflows and difficult physics problems solved with a Python tool. This is not an official published composite and never substitutes legacy CritPt or Terminal-Bench 4.0/4.1 for these separate evaluations.",
     officialUrl: "https://artificialanalysis.ai/methodology/intelligence-benchmarking#science",
   },
   {
@@ -137,7 +138,7 @@ const METRICS: MetricDef[] = [
     testBadge: "FrontierCode 2.0",
     scale: "0.0 to 1.0 (task score)",
     fullDescription:
-      "Cognition's FrontierCode 2.0 comprises 132 private tasks in real open-source repositories. AA runs three attempts per task in Stirrup. Held-out tests and a rubric grade merge readiness; failing a blocking check or being flagged for looking up a solution scores zero. Other attempts receive weighted rubric scores. Part of Intelligence Index v5 Coding (15%). This is separate from FrontierCode 1.1 and coding-agent/harness leaderboards.",
+      "Cognition's FrontierCode 2.0 comprises 132 private tasks in real open-source repositories. AA runs three attempts per task in Stirrup. Held-out tests and a rubric grade merge readiness; failing a blocking check or being flagged for looking up a solution scores zero. Other attempts receive weighted rubric scores. v5.0.2 regrades existing attempts using Cognition's updated trajectory scanner and LLM judge review of advisory findings. Part of Intelligence Index v5 Coding (15%). This is separate from FrontierCode 1.1 and coding-agent/harness leaderboards.",
     officialUrl: "https://artificialanalysis.ai/evaluations/frontiercode-2-0",
   },
   {
@@ -147,7 +148,7 @@ const METRICS: MetricDef[] = [
     testBadge: "Terminal-Bench-Science",
     scale: "0.0 to 1.0 (accuracy, pass@1)",
     fullDescription:
-      "Terminal-Bench-Science 0.1.0 contains 70 expert-curated research workflow tasks: 19 life sciences, 17 physical sciences, 17 mathematical sciences, 9 engineering sciences, and 8 earth sciences. AA uses mini-swe-agent with up to 1,000 steps, averaging pass@1 across three repeats. A task passes only if every verification test passes. Part of Intelligence Index v5 Science (15%); distinct from Terminal-Bench 4.0.",
+      "Terminal-Bench-Science 0.1.0 contains 70 expert-curated research workflow tasks: 19 life sciences, 17 physical sciences, 17 mathematical sciences, 9 engineering sciences, and 8 earth sciences. AA uses mini-swe-agent with up to 1,000 steps, averaging pass@1 across three repeats. A task passes only if every verification test passes. Part of Intelligence Index v5 Science (15%); distinct from Terminal-Bench 4.0/4.1.",
     officialUrl: "https://artificialanalysis.ai/evaluations/terminal-bench-science",
   },
   {
@@ -311,13 +312,23 @@ const METRICS: MetricDef[] = [
     officialUrl: "https://artificialanalysis.ai/evaluations/terminalbench-v2-1",
   },
   {
+    key: "terminalbenchV41",
+    label: "Terminal / System Ops v4.1",
+    description: "66-task terminal suite with updated verifiers — current v5 coding component",
+    testBadge: "TerminalBench v4.1",
+    scale: "0.0 to 1.0 (accuracy, pass@1)",
+    fullDescription:
+      "Terminal-Bench 4.1 replaces 4.0 in Intelligence Index v5.0.2 (10% of the index). It retains the same 66 tasks, instructions, and agent environments, but updates verifiers for reliability and resistance to reward hacking. AA uses mini-swe-agent with at most 500 steps and pass@1 over three repeats. Existing 4.0 runs are regraded from saved outputs with the 4.1 verifiers, not rerun. Every test must pass in an isolated verifier container; verifier timeouts count as failures. Distinct from Terminal-Bench-Science and legacy Terminal-Bench 4.0/2.1. All evaluations are conducted independently by Artificial Analysis.",
+    officialUrl: "https://artificialanalysis.ai/evaluations/terminalbench-4-1",
+  },
+  {
     key: "terminalbenchV40",
     label: "Terminal / System Ops v4.0",
-    description: "66-task terminal suite — Intelligence Index v5 coding component",
+    description: "Legacy 66-task terminal suite — superseded by v4.1 in Intelligence Index v5.0.2",
     testBadge: "TerminalBench v4.0",
     scale: "0.0 to 1.0 (accuracy, pass@1)",
     fullDescription:
-      "Terminal-Bench 4.0 is a coding evaluation in Intelligence Index v5 (10% of the index). AA uses mini-swe-agent for 66 terminal-based tasks, scoring test-suite pass/fail with pass@1 across three repeats. Distinct from Terminal-Bench-Science and the retired Terminal-Bench 2.1. All evaluations are conducted independently by Artificial Analysis.",
+      "Terminal-Bench 4.0 was a coding evaluation in Intelligence Index v4.3 through v5.0.1 (10% of the index). It is legacy as of v5.0.2, replaced by 4.1's improved verifiers. Retained as a separate metric, never substituted for current 4.1 results. AA uses mini-swe-agent for 66 terminal-based tasks, scoring test-suite pass/fail with pass@1 across three repeats. Distinct from Terminal-Bench-Science and the retired Terminal-Bench 2.1. All evaluations are conducted independently by Artificial Analysis.",
     officialUrl: "https://artificialanalysis.ai/evaluations/terminalbench-4-0",
   },
   {
@@ -904,8 +915,10 @@ function ModelFilterPanel({
 // On version mismatch, the saved selection is merged with the new defaults
 // (preserving saved hidden IDs, but reapplying default-hidden IDs). On version match, the saved
 // selection is loaded as-is.
-const FILTER_VERSION = 22;
+const FILTER_VERSION = 23;
 const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
+  // GLM-5.4 — Max by default; Low is available individually and in Family view.
+  "glm-5-4-low",
   // GPT-5.6 Sol variants (high/medium/low/non-reasoning hidden; max visible, xhigh hidden)
   "gpt-5-6-sol-high",
   "gpt-5-6-sol-medium",
@@ -1169,10 +1182,10 @@ export default function AgenticAIPage() {
             <strong>Intelligence Index v{aiModels.intelligenceIndexVersion}:</strong>{" "}
             {v5EvaluatedCount} of {models.length} tracked models have an overall v5 score.
             Models without one remain available for individual benchmarks; missing results are not zero.
-            Scores and evaluation costs are not directly comparable with v4.3.
+            Compare scores and evaluation costs only within the same index version.
           </p>
           <p className="mt-1 text-xs">
-            v5.0.1 includes a CritPt v2 regrade; use current scores rather than comparing against older snapshots.{" "}
+            v5.0.2 adopts Terminal-Bench 4.1 and regrades FrontierCode 2.0; use current scores rather than older snapshots.{" "}
             Category scores are locally derived. Code2Video-AA is a separate evaluation,
             not part of v5, and uses its own estimated API costs.
           </p>

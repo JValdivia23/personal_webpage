@@ -58,11 +58,11 @@ TARGET_URL = (
     "gemini-4-neon,gemini-4-neon-high,gemini-4-neon-medium,gemini-4-neon-low,"
     "claude-sonnet-4-6-adaptive,claude-sonnet-5,claude-sonnet-5-5,claude-sonnet-5-5-xhigh,claude-sonnet-5-5-high,claude-sonnet-5-5-medium,claude-sonnet-5-5-low,claude-haiku-5-5,claude-haiku-5-5-xhigh,claude-haiku-5-5-high,claude-haiku-5-5-medium,claude-haiku-5-5-low,claude-opus-4-7,claude-opus-4-8,claude-opus-5,claude-opus-5-5,claude-opus-5-5-xhigh,claude-opus-5-5-high,claude-opus-5-5-medium,claude-opus-5-5-low,"
     "deepseek-v4-flash,deepseek-v4-flash-vision,deepseek-v4-pro,deepseek-v4-1-flash,deepseek-v4-1-flash-1017,"
-    "deepseek-v3-2-reasoning,grok-4-20,grok-4-3,grok-4-5,grok-4-6,grok-4-7,grok-4-7-high,minimax-m2-7,minimax-m3,minimax-m3-1-flash,"
+    "deepseek-v3-2-reasoning,grok-4-20,grok-4-3,grok-4-5,grok-4-6,grok-4-7,grok-4-7-high,minimax-m2-7,minimax-m3,minimax-m3-1-flash,minimax-m4,"
     "nvidia-nemotron-3-super-120b-a12b,nvidia-nemotron-3-ultra-550b-a55b,"
     "kimi-k2-6,kimi-k3,kimi-k3-1-pro,mimo-v2-omni,mimo-v2-5-pro,mimo-v2-5-0424,mimo-v2-pro,mimo-v2-6-pro,mimo-v2-6-flash,"
-    "glm-5-1,qwen3-6-plus,qwen3-7-max,qwen3-7-plus,qwen3-8-max,qwen3-8-2-4t-a95b,qwen3-8-27b,claude-4-5-sonnet-thinking,claude-opus-4-6-adaptive,"
-    "minimax-m2-5,kimi-k2-5,kimi-k2-7-code,glm-5-2,glm-5-3,glm-5-3-flash,claude-fable-5,claude-fable-5-1,claude-fable-5-1-medium,claude-fable-5-1-xhigh,claude-fable-5-2,claude-fable-5-2-xhigh,claude-fable-5-2-high,claude-fable-5-2-medium,claude-fable-5-2-low,hy3,tencent-hy4"
+    "glm-5-1,qwen3-6-plus,qwen3-7-max,qwen3-7-plus,qwen3-8-max,qwen3-8-2-4t-a95b,qwen3-8-27b,qwen4-35b-a3b,claude-4-5-sonnet-thinking,claude-opus-4-6-adaptive,"
+    "minimax-m2-5,kimi-k2-5,kimi-k2-7-code,glm-5-2,glm-5-3,glm-5-3-flash,glm-5-4,glm-5-4-low,claude-fable-5,claude-fable-5-1,claude-fable-5-1-medium,claude-fable-5-1-xhigh,claude-fable-5-2,claude-fable-5-2-xhigh,claude-fable-5-2-high,claude-fable-5-2-medium,claude-fable-5-2-low,hy3,tencent-hy4,tencent-hy4-flash,ling-3-2-flash"
     "&intelligence=coding-index"
     "&intelligence-index-cost=intelligence-vs-cost"
 )
@@ -73,28 +73,31 @@ DISPLAY_NAMES = {
 }
 
 MIN_MODELS = 5
-INTELLIGENCE_INDEX_VERSION = "5.0.1"
+INTELLIGENCE_INDEX_VERSION = "5.0.2"
 V5_EVALUATIONS = frozenset({
     "aa-briefcase", "automationbench-aa", "gdp-pdf", "frontiercode-2-0",
-    "terminalbench-4-0", "terminal-bench-science", "critpt-v2-hard",
+    "terminalbench-4-1", "terminal-bench-science", "critpt-v2-hard",
     "omniscience", "hle-diamond",
 })
 CODE2VIDEO_URL = "https://artificialanalysis.ai/evaluations/code2video-aa"
 CODE2VIDEO_TASK_COUNT = 114
-# AA's evaluation response omits this model's detailed row even though its
-# full model page publishes the score. Review this exception on future syncs;
+# AA's evaluation response omits these models' detailed rows even though their
+# full model pages publish the scores. Review these exceptions on future syncs;
 # all other unexpected missing rows continue to fail closed.
-CODE2VIDEO_SCORE_ONLY_EXCEPTIONS = frozenset({"nvidia-nemotron-3-ultra-550b-a55b"})
+CODE2VIDEO_SCORE_ONLY_EXCEPTIONS = frozenset({
+    "nvidia-nemotron-3-ultra-550b-a55b", "minimax-m3",
+})
 METRIC_VERSIONS = {
-    "codingIndex": "local-v5.0.1",
-    "knowledgeWorkIndex": "local-v5.0.1",
-    "scienceIndex": "local-v5.0.1",
-    "generalIndex": "local-v5.0.1",
+    "codingIndex": "local-v5.0.2",
+    "knowledgeWorkIndex": "local-v5.0.2",
+    "scienceIndex": "local-v5.0.2",
+    "generalIndex": "local-v5.0.2",
     "agenticIndex": "legacy-local-v4.3",
     "omniscience": "1.1",
     "hle": "legacy-HLE",
     "critpt": "legacy-CritPt",
     "frontierCode20": "2.0",
+    "terminalbenchV41": "4.1",
     "terminalbenchScience": "0.1.0",
     "hleDiamond": "HLE-Diamond",
     "critptV2Hard": "2-hard",
@@ -144,13 +147,17 @@ def validate_source_model(raw: dict, slug: str, text: str) -> None:
     """Fail closed on summaries, wrong identities, or a changed index suite."""
     if not _is_full_model(raw, slug):
         raise ValueError(f"No full matching model object for {slug}")
-    # Require the full version, never a prefix (e.g. v5.0 matching v5.0.1).
+    # Require the full version, never a prefix (e.g. v5.0 matching v5.0.2).
     version_label = r"\bIntelligence Index v" + re.escape(INTELLIGENCE_INDEX_VERSION) + r"(?![\w.-])"
     if not re.search(version_label, text):
         raise ValueError(f"Unverified Intelligence Index version for {slug}")
-    evaluations = raw.get("intelligenceIndexEvaluations")
-    if evaluations and {e["slug"] for e in evaluations} != V5_EVALUATIONS:
-        raise ValueError(f"Unexpected Intelligence Index evaluation suite for {slug}")
+    cost_per_task = raw.get("intelligenceIndexCostPerTask") or {}
+    for evaluations in (raw.get("intelligenceIndexEvaluations"), cost_per_task.get("evaluations")):
+        if evaluations and (
+            len(evaluations) != len(V5_EVALUATIONS)
+            or {e["slug"] for e in evaluations} != V5_EVALUATIONS
+        ):
+            raise ValueError(f"Unexpected Intelligence Index evaluation suite for {slug}")
     # AA can publish a score without evaluation-cost rows (e.g. Flash low).
     # An empty evaluations array is not by itself evidence of a missing score.
 
@@ -444,6 +451,7 @@ def clean_model(raw: dict) -> dict | None:
     automation = raw.get("automationBenchPartialScore")
     tb21 = raw.get("terminalbenchV21", raw.get("terminalBench21", raw.get("terminalbench_v2_1")))
     tb40 = raw.get("terminalbenchV40", raw.get("terminalBench40", raw.get("terminalbench_v4_0")))
+    tb41 = raw.get("terminalbenchV41", raw.get("terminalBench41", raw.get("terminalbench_v4_1")))
     scicode = raw.get("scicode")
 
     # v5 category reconstructions are local, not AA's Coding Agent Index or
@@ -454,7 +462,7 @@ def clean_model(raw: dict) -> dict | None:
     critpt_hard = raw.get("critptAgenticHard", raw.get("critpt_agentic_hard"))
     omniscience_accuracy = raw.get("omniscienceAccuracy", raw.get("omniscience_accuracy"))
     omniscience_hallucination = raw.get("omniscienceHallucinationRate", raw.get("omniscience_hallucination_rate"))
-    coding_index = weighted_category((0.6, frontier_code), (0.4, tb40))
+    coding_index = weighted_category((0.6, frontier_code), (0.4, tb41))
 
     # Legacy Agentic Index: retained in JSON for compatibility, not in the UI.
     # Reconstruct from the Agents category (30% of II): AA-Briefcase 15%,
@@ -533,8 +541,10 @@ def clean_model(raw: dict) -> dict | None:
         # Intelligence Index v4.1 leftovers (still shipped; no longer in the index)
         "tauBanking": raw.get("tauBanking"),
         "terminalbenchV21": tb21,
-        # Intelligence Index v4.3 + standalone agentic benchmarks
+        # Terminal-Bench 4.0 is legacy; never substitute it for 4.1.
         "terminalbenchV40": tb40,
+        # Current Intelligence Index components + standalone agentic benchmarks
+        "terminalbenchV41": tb41,
         "frontierCode20": frontier_code,
         "terminalbenchScience": terminal_science,
         "hleDiamond": hle_diamond,
@@ -776,7 +786,7 @@ def validate_models(models: list[dict]) -> tuple[bool, str]:
         "id", "name", "shortName", "provider", "intelligenceIndex", "contextWindow",
         "inputPrice", "outputPrice", "blendedPrice", "costToRunIndex", "costPerTask",
         "codingIndex", "knowledgeWorkIndex", "scienceIndex", "generalIndex", "agenticIndex",
-        "frontierCode20", "terminalbenchV40", "terminalbenchScience", "hleDiamond",
+        "frontierCode20", "terminalbenchV40", "terminalbenchV41", "terminalbenchScience", "hleDiamond",
         "critptV2Hard", "omniscienceAccuracy", "omniscienceHallucinationRate",
         "code2videoElo", "code2videoEloInterval", "code2videoCostToRun", "code2videoCostPerTask",
     }

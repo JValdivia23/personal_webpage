@@ -1,6 +1,6 @@
 # Maintaining the AI model benchmarks
 
-**Agent handoff — last reviewed November 17, 2026.** Read this before adding models, changing default visibility, or repairing an Artificial Analysis (AA) sync. This guide is tracked in Git and does not require previous chat history. Local `AGENTS.md` is gitignored and is not available in a fresh clone.
+**Agent handoff — last reviewed December 7, 2026.** Read this before adding models, changing default visibility, or repairing an Artificial Analysis (AA) sync. This guide is tracked in Git and does not require previous chat history. Local `AGENTS.md` is gitignored and is not available in a fresh clone.
 
 ## Source of truth and files
 
@@ -19,9 +19,11 @@ Read the current files rather than carrying model counts, rankings, or filter ve
 
 Routine model additions usually change the sync script, generated JSON, and metrics-reference header. Visibility changes also affect `page.tsx`; a new provider may need both color palettes updated. Do not change unrelated publications, CV, or GitHub data.
 
-### Current methodology: Intelligence Index v5.0.1
+### Current methodology: Intelligence Index v5.0.2
 
-The November 17 patch update was approved with GPT-6.2 Sol/Astra. AA's v5.0.1 incorporates CritPt v2 grading robustness improvements and regrades all models, without changing the nine evaluations, their weights, or our local formulas. Require the **exact** source version (not a substring/prefix match); record `intelligenceIndexVersion: "5.0.1"` and `local-v5.0.1` category versions. UI and cost labels read the dataset's version. Do not mix older snapshot values into the refreshed methodology or add new benchmarks merely because the current source offers them.
+The December 7 update was approved with Tencent Hy4 Flash, Qwen4 35B A3B, GLM-5.4 (Max and Low), MiniMax-M4, and Ling 3.2 Flash. AA's v5.0.2 replaces Terminal-Bench 4.0 with 4.1's improved verifiers and regrades FrontierCode 2.0 using an updated trajectory scanner and judge review. Category weights remain unchanged; local Coding now requires `terminalbenchV41`, never 4.0. Require the **exact** source version (not a substring/prefix match); record `intelligenceIndexVersion: "5.0.2"` and `local-v5.0.2` category versions. UI and cost labels read the dataset's version. Do not mix older snapshot values into the refreshed methodology or add unrelated benchmarks merely because the current source offers them.
+
+GLM Low became verifiable after the initial review and is included with Max; High is outside the requested scope. Max is default-visible and Low default-hidden (filter version 23). The other four new releases are default-visible. Ling has scores but no published token prices/evaluation costs; preserve nulls and score-only rankings. MiniMax-M3 now shares the verified Code2Video score-only exception described below. Read current counts, versions, and source coverage from the actual files.
 
 The October 28 migration was explicitly approved alongside Gemini 4 Carbon (high, default-visible) and the standalone Code2Video-AA metric. The overall score is AA's published **v5** `intelligenceIndex`, not a local recomputation. The four current menu categories (Coding, Knowledge Work, Science, General) are **locally derived** v5 reconstructions; the legacy `agenticIndex` key remains in JSON but is not a current menu option. Read `intelligenceIndexVersion` / `metricVersions` in the JSON and the [v5 metrics reference](../src/data/ai-models-metrics-documentation.md#intelligence-index-v5-october-2026).
 
@@ -190,11 +192,11 @@ assert after["sourceUrl"] == target_url
 required = {"id", "name", "shortName", "provider", "intelligenceIndex",
             "inputPrice", "outputPrice", "blendedPrice", "costToRunIndex",
             "costPerTask", "codingIndex", "knowledgeWorkIndex", "scienceIndex",
-            "generalIndex", "agenticIndex", "frontierCode20", "terminalbenchScience",
+            "generalIndex", "agenticIndex", "frontierCode20", "terminalbenchV41", "terminalbenchScience",
             "hleDiamond", "critptV2Hard", "omniscienceAccuracy",
             "omniscienceHallucinationRate", "code2videoElo", "code2videoEloInterval",
             "code2videoCostToRun", "code2videoCostPerTask", "url"}
-assert after["intelligenceIndexVersion"] == "5.0.1"
+assert after["intelligenceIndexVersion"] == "5.0.2"
 for m in rows:
     assert required <= m.keys(), f"Missing schema fields: {m['id']}"
     assert m["name"] and m["shortName"] and m["provider"]
@@ -251,6 +253,7 @@ This verifies structure, not source accuracy or the user's intended visibility. 
 ```bash
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
 node --experimental-strip-types --test scripts/test-ai-model-costs.mjs
+node --experimental-strip-types --test scripts/test-ai-model-families.mjs
 npm run build
 ```
 
@@ -297,12 +300,14 @@ Report the actual commit, push/build status, model count, requested visibility, 
 
 - **July 2026:** snake_case fields moved to camelCase, creator lists to a single `creator` object, and evaluation cost `total_cost` to `total`. Keep compatibility reads in `clean_model`.
 - **October 2026:** pages can contain `initialModels[]` or legacy `currentModel` data. The script tries `_extract_from_initial_models` first, then `_extract_model_legacy`. Nested release summaries also carry slugs/intelligence; they are not full model rows. Payload-size/search limits and layout changes can cause parser failures even when the page has evaluations.
-- Raw `terminalBench21` and `terminalBench40` are accepted alongside `terminalbenchV21/V40` and older snake_case fields. Generated JSON retains `terminalbenchV21/V40`. v5 explicitly adds `terminalBenchScience` → `terminalbenchScience`, `frontierCode20`, `hleDiamond`, and `critptAgenticHard` → `critptV2Hard`. These are separate benchmarks, not aliases for older ones.
-- Coding is now `(0.6 * frontierCode20 + 0.4 * terminalbenchV40) * 100`. Never fall back to FrontierCode 1.1, SciCode, or an unversioned source composite. Knowledge Work is `(0.6 * briefcaseNorm + 0.2 * automationBench + 0.2 * gdpPdfAllPass) * 100`; Science is `(0.6 * terminalbenchScience + 0.4 * critptV2Hard) * 100`; General is `(0.4 * omniscienceAccuracy + 0.2 * (1 - omniscienceHallucinationRate) + 0.4 * hleDiamond) * 100`. Every component is required, while real zeros remain valid.
+- Raw `terminalBench21`, `terminalBench40`, and `terminalBench41` are accepted alongside `terminalbenchV21/V40/V41` and older snake_case fields. Generated JSON retains all three as separate keys. 4.0 is legacy as of v5.0.2; never alias it to 4.1. v5 explicitly adds `terminalBenchScience` → `terminalbenchScience`, `frontierCode20`, `hleDiamond`, and `critptAgenticHard` → `critptV2Hard`. These are separate benchmarks, not aliases for older ones.
+- Coding is now `(0.6 * frontierCode20 + 0.4 * terminalbenchV41) * 100`. Never fall back to Terminal-Bench 4.0, FrontierCode 1.1, SciCode, or an unversioned source composite. Knowledge Work is `(0.6 * briefcaseNorm + 0.2 * automationBench + 0.2 * gdpPdfAllPass) * 100`; Science is `(0.6 * terminalbenchScience + 0.4 * critptV2Hard) * 100`; General is `(0.4 * omniscienceAccuracy + 0.2 * (1 - omniscienceHallucinationRate) + 0.4 * hleDiamond) * 100`. Every component is required, while real zeros remain valid.
+- The exact current evaluation suite is checked independently in both `intelligenceIndexEvaluations` and `intelligenceIndexCostPerTask.evaluations` when nonempty. AA now commonly publishes only the latter. Missing/empty cost rows can still coexist with a valid score; do not infer score coverage from them.
 - The legacy `agenticIndex` formula remains `(0.5 * briefcaseNorm + 1/3 * gdpvalNorm + 1/6 * automationBench) * 100` for compatibility only. Elo normalization is clamped to `[0, 1]` using `(Elo - 500) / 2000`; legacy GDPval uses `gdpvalNormalized` when present. Current Knowledge Work uses the live Briefcase Elo rather than AA's frozen-at-addition snapshot.
 - `omniscience` is now **v1.1**, although AA reused the raw key. Its accuracy and hallucination-rate inputs are extracted separately; do not recreate them from the headline Index or reuse v1 scores.
 - `code2videoElo` is a standalone additional metric, not part of v5. Enrich exact slugs from the Code2Video evaluation page's inline `initialModels[]` rows. These contain more precise overall confidence intervals and `canonicalEvalTokenCounts.code2video`. Cost estimates use the known single-call uncached token accounting, API input/output prices, and 114 tasks, exclude judging/rendering, and remain null for missing prices/counts or unsupported caching. If the benchmark's task count/accounting changes, review the estimator before changing `CODE2VIDEO_TASK_COUNT`. `src/lib/ai-model-costs.ts` routes both Code2Video cost modes to its own fields without fallback.
 - **November 9, 2026 source gap:** The Code2Video evaluation response omitted the detailed `nvidia-nemotron-3-ultra-550b-a55b` row, while its full model page still published a score and interval. The sync has an explicit exception for this exact slug: it logs a warning, keeps the current model-page score/interval, and leaves Code2Video costs null. Unexpected missing rows and inconsistent scores still fail. When the detailed row returns, normal enrichment and consistency checks apply; review the exception on future syncs and remove it once the source is stable. Do not backfill costs from prior syncs or another benchmark.
+- **December 7, 2026 source gap:** The same omission now affects `minimax-m3`: its current full HTML and RSC model objects still publish Code2Video Elo 724.33 and interval 701.32–747.34, but the evaluation page omits the detailed row/token counts. It has the same exact-slug exception; its previously estimated Code2Video costs become null. Both exceptions remain subject to restored-row consistency checks, and all other unexpected omissions fail.
 - **November 17, 2026 source coverage:** GPT-6.2 Sol's lower efforts initially had scores but no prices or evaluation costs in either full HTML or RSC objects. A later same-day source update supplied prices and effort-specific costs for all five variants, now refreshed normally by the sync. Cost per task rounds to max $1.01, xhigh $0.65, high $0.56, medium $0.41, low $0.18; store the full source precision, not these rounded examples or the family header's max cost. Gemini 3.7 Flash high's token prices remain withdrawn. Never borrow max prices or retain stale prices to force a connecting line.
 - Local reconstructions are not official published composites. Read the [metrics reference](../src/data/ai-models-metrics-documentation.md) and AA's current methodology before proposing changes to their formulas. Null legacy metrics are not evidence that the overall Intelligence Index is unavailable.
 - `costPerTask` comes from `intelligenceIndexCostPerTask.cost.total`: AA's **evaluation-weighted average cost per task**, not the median and not simply total evaluation cost divided by one aggregate task count. UI wording now uses this definition and identifies the full v5 cost scope even when plotting an individual metric.

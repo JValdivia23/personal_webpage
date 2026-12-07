@@ -18,7 +18,7 @@ def model_raw(**overrides):
         "slug": "test-model", "name": "Test Model", "contextWindowTokens": 1_000_000,
         "creator": {"name": "Test Provider"}, "intelligenceIndex": 50,
         "price1mInputTokens": 4, "price1mOutputTokens": 20,
-        "terminalBench40": 0.5, "frontierCode20": 0.4,
+        "terminalBench40": 0.9, "terminalBench41": 0.5, "frontierCode20": 0.4,
         "terminalBenchScience": 0.6, "critptAgenticHard": 0.7,
         "hleDiamond": 0.8, "omniscienceAccuracy": 0.6,
         "omniscienceHallucinationRate": 0.25,
@@ -40,7 +40,7 @@ class CategoryTests(unittest.TestCase):
 
     def test_each_required_component_is_required(self):
         dependencies = {
-            "codingIndex": ["frontierCode20", "terminalBench40"],
+            "codingIndex": ["frontierCode20", "terminalBench41"],
             "knowledgeWorkIndex": ["briefcaseBreakdown", "automationBenchPartialScore", "gdpPdfAllPass"],
             "scienceIndex": ["terminalBenchScience", "critptAgenticHard"],
             "generalIndex": ["omniscienceAccuracy", "omniscienceHallucinationRate", "hleDiamond"],
@@ -51,7 +51,7 @@ class CategoryTests(unittest.TestCase):
                     self.assertIsNone(sync.clean_model(model_raw(**{key: None}))[category])
 
     def test_zero_is_not_missing(self):
-        model = sync.clean_model(model_raw(frontierCode20=0, terminalBench40=0,
+        model = sync.clean_model(model_raw(frontierCode20=0, terminalBench41=0,
                                           terminalBenchScience=0, critptAgenticHard=0,
                                           omniscienceAccuracy=0, omniscienceHallucinationRate=0,
                                           hleDiamond=0))
@@ -78,6 +78,7 @@ class CategoryTests(unittest.TestCase):
     def test_snake_case_aliases(self):
         raw = model_raw()
         for camel, snake in (("terminalBench40", "terminalbench_v4_0"),
+                             ("terminalBench41", "terminalbench_v4_1"),
                              ("frontierCode20", "frontier_code_2_0"),
                              ("hleDiamond", "hle_diamond"),
                              ("critptAgenticHard", "critpt_agentic_hard"),
@@ -87,8 +88,28 @@ class CategoryTests(unittest.TestCase):
             raw[snake] = raw.pop(camel)
         model = sync.clean_model(raw)
         self.assertAlmostEqual(model["codingIndex"], 44)
+        self.assertEqual(model["terminalbenchV40"], 0.9)
+        self.assertEqual(model["terminalbenchV41"], 0.5)
         self.assertAlmostEqual(model["scienceIndex"], 64)
         self.assertAlmostEqual(model["generalIndex"], 71)
+
+    def test_terminalbench_41_never_falls_back_to_40(self):
+        for missing in (True, False):
+            raw = model_raw(terminalBench41=None)
+            if missing:
+                del raw["terminalBench41"]
+            with self.subTest(missing=missing):
+                model = sync.clean_model(raw)
+                self.assertIsNone(model["terminalbenchV41"])
+                self.assertIsNone(model["codingIndex"])
+                self.assertEqual(model["terminalbenchV40"], 0.9)
+
+    def test_terminalbench_41_canonical_alias(self):
+        raw = model_raw(terminalbenchV41=0.25)
+        del raw["terminalBench41"]
+        model = sync.clean_model(raw)
+        self.assertEqual(model["terminalbenchV41"], 0.25)
+        self.assertAlmostEqual(model["codingIndex"], 34)
 
     def test_null_intelligence_and_costs_stay_null(self):
         model = sync.clean_model(model_raw(intelligenceIndex=None, intelligenceIndexCost=None,
@@ -162,12 +183,32 @@ class ExtractionTests(unittest.TestCase):
 
     def test_source_version_must_match_exactly_not_a_prefix(self):
         raw = model_raw()
-        for version in ("5.0", "5.0.10", "5.0.1.1", "5.0.1-preview", "5.1", "6.0"):
+        for version in ("5.0", "5.0.1", "5.0.20", "5.0.2.1", "5.0.2-preview", "5.1", "6.0"):
             with self.subTest(version=version), self.assertRaises(ValueError):
                 sync.validate_source_model(raw, raw["slug"], f"Intelligence Index v{version}")
         with patch.object(sync, "INTELLIGENCE_INDEX_VERSION", "5.0"):
             with self.assertRaises(ValueError):
-                sync.validate_source_model(raw, raw["slug"], "Intelligence Index v5.0.1")
+                sync.validate_source_model(raw, raw["slug"], "Intelligence Index v5.0.2")
+
+    def test_cost_per_task_evaluation_suite_is_checked(self):
+        evaluations = [{"slug": s} for s in sorted(sync.V5_EVALUATIONS)]
+        label = f"Intelligence Index v{sync.INTELLIGENCE_INDEX_VERSION}"
+        raw = model_raw(intelligenceIndexCostPerTask={"evaluations": evaluations})
+        sync.validate_source_model(raw, raw["slug"], label)
+        old_suite = [{"slug": "terminalbench-4-0" if e["slug"] == "terminalbench-4-1"
+                      else e["slug"]} for e in evaluations]
+        for invalid in (old_suite, evaluations[:-1], evaluations + [evaluations[0]]):
+            with self.subTest(evaluations=invalid), self.assertRaises(ValueError):
+                raw["intelligenceIndexCostPerTask"]["evaluations"] = invalid
+                sync.validate_source_model(raw, raw["slug"], label)
+        # A valid legacy-position array must not mask a stale nested cost suite.
+        raw["intelligenceIndexEvaluations"] = evaluations
+        raw["intelligenceIndexCostPerTask"]["evaluations"] = old_suite
+        with self.assertRaises(ValueError):
+            sync.validate_source_model(raw, raw["slug"], label)
+        raw["intelligenceIndexEvaluations"] = []
+        raw["intelligenceIndexCostPerTask"]["evaluations"] = []
+        sync.validate_source_model(raw, raw["slug"], label)
 
 
 class Code2VideoTests(unittest.TestCase):
@@ -227,28 +268,33 @@ class Code2VideoTests(unittest.TestCase):
             sync.enrich_code2video([model], {})
 
     def test_verified_missing_row_retains_current_score_but_not_cost(self):
-        slug = "nvidia-nemotron-3-ultra-550b-a55b"
-        interval = {"lower": 270.34, "upper": 336.82}
-        model = sync.clean_model(model_raw(slug=slug, code2videoElo=303.58,
-                                           code2videoEloInterval=interval))
-        model["code2videoCostToRun"] = 999
-        model["code2videoCostPerTask"] = 10
-        with patch.object(sync, "log") as warning:
-            sync.enrich_code2video([model], {})
-        self.assertEqual(model["code2videoElo"], 303.58)
-        self.assertEqual(model["code2videoEloInterval"], interval)
-        self.assertIsNone(model["code2videoCostToRun"])
-        self.assertIsNone(model["code2videoCostPerTask"])
-        self.assertIn(slug, warning.call_args.args[0])
+        rows = [
+            ("nvidia-nemotron-3-ultra-550b-a55b", 303.58, {"lower": 270.34, "upper": 336.82}),
+            ("minimax-m3", 724.33, {"lower": 701.32, "upper": 747.34}),
+        ]
+        for slug, score, interval in rows:
+            with self.subTest(slug=slug):
+                model = sync.clean_model(model_raw(slug=slug, code2videoElo=score,
+                                                   code2videoEloInterval=interval))
+                model["code2videoCostToRun"] = 999
+                model["code2videoCostPerTask"] = 10
+                with patch.object(sync, "log") as warning:
+                    sync.enrich_code2video([model], {})
+                self.assertEqual(model["code2videoElo"], score)
+                self.assertEqual(model["code2videoEloInterval"], interval)
+                self.assertIsNone(model["code2videoCostToRun"])
+                self.assertIsNone(model["code2videoCostPerTask"])
+                self.assertIn(slug, warning.call_args.args[0])
 
     def test_exception_does_not_hide_mismatching_or_restored_rows(self):
-        slug = "nvidia-nemotron-3-ultra-550b-a55b"
-        model = sync.clean_model(model_raw(slug=slug, code2videoElo=1400))
-        with self.assertRaises(ValueError):
-            sync.enrich_code2video([model], {slug: self.row()})
-        model["code2videoElo"] = 1500
-        sync.enrich_code2video([model], {slug: self.row()})
-        self.assertEqual(model["code2videoCostToRun"], 64)
+        for slug in sync.CODE2VIDEO_SCORE_ONLY_EXCEPTIONS:
+            with self.subTest(slug=slug):
+                model = sync.clean_model(model_raw(slug=slug, code2videoElo=1400))
+                with self.assertRaises(ValueError):
+                    sync.enrich_code2video([model], {slug: self.row()})
+                model["code2videoElo"] = 1500
+                sync.enrich_code2video([model], {slug: self.row()})
+                self.assertEqual(model["code2videoCostToRun"], 64)
 
     def test_evaluation_parser(self):
         text = json.dumps({"initialModels": [self.row()]})

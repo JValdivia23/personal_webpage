@@ -135,6 +135,7 @@ def check_effort_families(browser, url):
         ("OpenAI", "GPT-6.2 Sol", "max", 5),
         ("OpenAI", "GPT-6.2 Astra", "max", 5),
         ("Google", "Gemini 4 Neon", "xhigh", 4),
+        ("Z AI", "GLM-5.4", "max", 2),
     ]
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = context.new_page()
@@ -179,6 +180,56 @@ def check_effort_families(browser, url):
     context.close()
 
 
+def check_new_releases(browser, url):
+    """Verify the December batch, including unpriced Ling's score-only state."""
+    ids = {"tencent-hy4-flash", "qwen4-35b-a3b", "glm-5-4", "glm-5-4-low",
+           "minimax-m4", "ling-3-2-flash"}
+    releases = [model for model in MODELS if model["id"] in ids]
+    assert len(releases) == len(ids)
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    page = context.new_page()
+    page.goto(url, wait_until="networkidle", timeout=90000)
+    page.get_by_role("button", name="Models", exact=True).click()
+    for model in releases:
+        button = page.locator(f'#model-filter-content button[data-model-id="{model["id"]}"]')
+        assert button.get_attribute("aria-pressed") == ("false" if model["id"] == "glm-5-4-low" else "true")
+    normal = [model for model in MODELS if model["id"] not in DEFAULT_HIDDEN]
+    saved = page.evaluate("localStorage.getItem('hiddenModelIds')")
+    page.get_by_role("button", name="Family view off", exact=True).click()
+    page.get_by_role("button", name="Clear All", exact=True).click()
+    for model in releases:
+        page.locator(f'#model-filter-content button[data-model-id="{model["id"]}"]').click()
+    check_selection(page, releases)
+    for label, cost in [("Price / 1M tokens", "blendedPrice"), ("Total cost to run", "costToRunIndex"),
+                        ("Cost per task", "costPerTask")]:
+        page.get_by_role("button", name=label, exact=True).click()
+        check_chart(page, releases, cost=cost)
+        missing = {model["shortName"] for model in releases if model.get(cost) is None}
+        assert set(page.locator("main.min-w-0 details li").all_text_contents()) == missing
+    page.get_by_text("Terminal / System Ops v4.1", exact=True).click()
+    check_chart(page, releases, metric="terminalbenchV41", cost="costPerTask")
+    page.get_by_role("button", name=re.compile(r"^Overall Intelligence")).click()
+    page.get_by_role("button", name="Documentation", exact=True).click()
+    assert set(page.locator(".recharts-yAxis-tick-labels text").all_text_contents()) == {
+        model["shortName"] for model in releases
+    }, "New-model score rankings must include unpriced models"
+    page.get_by_role("button", name="Documentation", exact=True).click()
+    page.get_by_role("button", name="Show only Ling 3.2 Flash", exact=True).click()
+    ling = next(model for model in releases if model["id"] == "ling-3-2-flash")
+    check_selection(page, [ling])
+    for label, cost in [("Price / 1M tokens", "blendedPrice"), ("Total cost to run", "costToRunIndex"),
+                        ("Cost per task", "costPerTask")]:
+        page.get_by_role("button", name=label, exact=True).click()
+        check_chart(page, [ling], cost=cost)
+        expect(page.get_by_text("Scores are available, but pricing or evaluation costs are missing", exact=False)).to_be_visible()
+    page.get_by_role("button", name=re.compile("^Video Creation in Code")).click()
+    expect(page.get_by_text("No selected models have Video Creation in Code scores.", exact=False)).to_be_visible()
+    page.get_by_role("button", name="Family view on", exact=True).click()
+    check_selection(page, normal)
+    assert page.evaluate("localStorage.getItem('hiddenModelIds')") == saved
+    context.close()
+
+
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/personal_webpage"):
@@ -215,7 +266,9 @@ def main():
             run_context(browser, args.url, mobile=True)
             print("PASS: touch-sized viewport")
             check_effort_families(browser, args.url)
-            print("PASS: GPT-6.2/Neon highest-effort defaults, connected variants, exact cost tooltips, score rankings and current index labels")
+            print("PASS: GPT-6.2/Neon/GLM-5.4 highest-effort defaults, connected variants, exact cost tooltips, score rankings and current index labels")
+            check_new_releases(browser, args.url)
+            print("PASS: six new records, default visibility, Terminal-Bench 4.1, Ling missing-cost/score states, score-only rankings and selection restore")
             browser.close()
     finally:
         if server:
