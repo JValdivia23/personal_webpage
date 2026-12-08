@@ -52,7 +52,7 @@ TARGET_URL = (
     "gpt-6-2-astra,gpt-6-2-astra-xhigh,gpt-6-2-astra-high,gpt-6-2-astra-medium,gpt-6-2-astra-low,"
     "gpt-6-luna,gpt-6-luna-xhigh,gpt-6-luna-high,gpt-6-luna-medium,gpt-6-luna-low,gpt-6-luna-non-reasoning,"
     "gpt-6-astra,gpt-6-astra-xhigh,gpt-6-astra-high,gpt-6-astra-medium,gpt-6-astra-low,"
-    "muse-spark,muse-spark-1-2,muse-spark-1-3,muse-spark-1-3-xhigh,muse-spark-open,muse-ember,muse-ember-xhigh,muse-wonder,muse-wonder-full,"
+    "muse-spark,muse-spark-1-2,muse-spark-1-3,muse-spark-1-3-xhigh,muse-spark-open,muse-ember,muse-ember-xhigh,muse-ember-1-1,muse-wonder,muse-wonder-full,"
     "gemini-3-1-pro-preview,gemini-3-5-flash,gemini-3-6-flash,gemini-3-7-flash,gemini-3-7-flash-medium,gemini-3-7-flash-low,gemini-3-8-flash,gemini-3-8-flash-medium,gemini-3-8-flash-low,gemini-4-argon,gemini-4-carbon,"
     "gemini-4-hydrogen,gemini-4-hydrogen-high,gemini-4-hydrogen-medium,gemini-4-hydrogen-low,"
     "gemini-4-neon,gemini-4-neon-high,gemini-4-neon-medium,gemini-4-neon-low,"

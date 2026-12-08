@@ -1,8 +1,8 @@
 # AI Model Benchmark Metrics Documentation
 
 **Source:** [Artificial Analysis](https://artificialanalysis.ai)\
-**Last Updated:** 2026-12-07\
-**Models Tracked:** 167 leading LLMs\
+**Last Updated:** 2026-12-08\
+**Models Tracked:** 168 leading LLMs\
 **Intelligence Index Version:** v5.0.2 (see [current update](#intelligence-index-v502-december-2026) and [v5 migration notes](#intelligence-index-v5-october-2026))
 
 **Agent maintenance:** Start with the tracked [AI Models Maintenance guide](../../docs/AI_MODELS_MAINTENANCE.md) for setup, model additions, variants/defaults, parser troubleshooting, validation, and release instructions. This file is the metric reference, not the full operational checklist.
@@ -102,9 +102,19 @@ This batch adds Tencent Hy4 Flash, Qwen4 35B A3B (xhigh), GLM-5.4 (max, high, an
 
 The December 7 snapshot, including the High follow-up, has 167 records, 101 overall Intelligence Index scores, and 98 evaluation costs. All 160 original records and the six initial additions are retained, with no losses in overall/category scores or token-price coverage. AA now marks Tencent Hy4 as open weights and explicitly labels GLM-5.3-Flash as Max; both metadata changes were verified in full HTML and RSC objects. These are dated source observations, not future sync thresholds.
 
-Ling's token prices and Intelligence Index evaluation costs are absent from both full source layouts. Its scores remain available in score-only rankings, while cost plots disclose the missing data. None of the seven new records has Code2Video-AA results. AA also omits MiniMax-M3's detailed Code2Video row: its verified current model-page Elo/interval are retained, but the previously estimated benchmark costs become null, as with the existing Nemotron exception. Unexpected missing rows still fail closed.
+In the December 7 snapshot, Ling's token prices and Intelligence Index evaluation costs were absent from both full source layouts; its scores were available only in score rankings, not cost plots. That gap is resolved in the December 8 refresh below. None of the seven December 7 additions has Code2Video-AA results. AA also omits MiniMax-M3's detailed Code2Video row: its verified current model-page Elo/interval are retained, but the previously estimated benchmark costs become null, as with the existing Nemotron exception. Unexpected missing rows still fail closed.
 
 Filter version 23 added GLM Low to the default-hidden set; version 24 adds High without changing Max's visibility. The existing union migration retains saved hidden IDs but can reapply defaults to other explicitly enabled, default-hidden variants; it does not reset the user's saved selection. Family view remains temporary and restores the normal selection when turned off.
+
+---
+
+### Muse Ember 1.1 addition (December 8, 2026)
+
+The December 8 refresh adds only `muse-ember-1-1`, Meta's Muse Ember 1.1 (Max), using the existing v5.0.2 parser and methodology. Full HTML and RSC records agree on its identity, benchmark scores, and prices. It is proprietary with a 1,048,576-token context window. Max is the only verified effort, and no Code2Video-AA result is published; missing results remain null.
+
+The new record is default-visible. It remains a separate family from the original Muse Ember; the original Max and xhigh records are retained for comparison, with their existing visibility unchanged. Family view never connects the two generations. Filter version 24 is unchanged because this addition introduces no default-hidden variants or visibility migration.
+
+The December 8 snapshot retains all 167 previous records and adds Ember 1.1 for 168 total, with 102 overall scores and 100 Intelligence Index evaluation costs. No existing overall/category scores, token prices, or evaluation-cost coverage were lost. AA now publishes Ling 3.2 Flash's token prices and effort-specific evaluation costs, and marks it open weights; these changes were independently verified in full HTML and RSC objects. Ling can now appear in all cost modes. The Code2Video exceptions remain unchanged.
 
 ---
 

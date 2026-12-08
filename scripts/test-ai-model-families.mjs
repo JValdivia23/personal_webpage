@@ -115,6 +115,29 @@ test('December releases keep highest-effort defaults and GLM High/Low expand in 
   }
 });
 
+test('Muse Ember 1.1 stays separate from the original Ember family and preserves its defaults', () => {
+  const { models } = JSON.parse(readFileSync(new URL('../src/data/ai-models.json', import.meta.url)));
+  const families = groupModelFamilies(models);
+  const original = families.find(f => f.provider === 'Meta' && f.name === 'Muse Ember');
+  const successor = families.find(f => f.provider === 'Meta' && f.name === 'Muse Ember 1.1');
+  assert.ok(original && successor);
+  assert.notEqual(original.key, successor.key);
+  assert.deepEqual(new Set(original.models.map(m => m.id)), new Set(['muse-ember', 'muse-ember-xhigh']));
+  assert.deepEqual(successor.models.map(m => m.id), ['muse-ember-1-1']);
+  assert.equal(modelFamilyInfo(successor.models[0]).effort, 'max');
+  const page = readFileSync(new URL('../src/app/agentic-ai/page.tsx', import.meta.url), 'utf8');
+  const block = page.split('const DEFAULT_HIDDEN_IDS')[1].split(']);')[0];
+  const hidden = new Set([...block.matchAll(/"([^"]+)"/g)].map(match => match[1]));
+  assert.ok(!hidden.has('muse-ember-1-1'));
+  assert.ok(!hidden.has('muse-ember'));
+  assert.ok(hidden.has('muse-ember-xhigh'));
+  assert.deepEqual(expandSelectedModelFamilies(models, successor.models).map(m => m.id), ['muse-ember-1-1']);
+  assert.deepEqual(
+    new Set(expandSelectedModelFamilies(models, original.models.filter(m => m.id === 'muse-ember')).map(m => m.id)),
+    new Set(['muse-ember', 'muse-ember-xhigh']),
+  );
+});
+
 test('defaults show only the highest effort within enabled effort families, and family view expands them', () => {
   const { models } = JSON.parse(readFileSync(new URL('../src/data/ai-models.json', import.meta.url)));
   const page = readFileSync(new URL('../src/app/agentic-ai/page.tsx', import.meta.url), 'utf8');

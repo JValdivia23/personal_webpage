@@ -136,6 +136,8 @@ def check_effort_families(browser, url):
         ("OpenAI", "GPT-6.2 Astra", "max", 5),
         ("Google", "Gemini 4 Neon", "xhigh", 4),
         ("Z AI", "GLM-5.4", "max", 3),
+        ("Meta", "Muse Ember", "max", 2),
+        ("Meta", "Muse Ember 1.1", "max", 1),
     ]
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = context.new_page()
@@ -181,9 +183,9 @@ def check_effort_families(browser, url):
 
 
 def check_new_releases(browser, url):
-    """Verify the December batch, including unpriced Ling's score-only state."""
+    """Verify December releases and distinguish missing costs from missing scores."""
     ids = {"tencent-hy4-flash", "qwen4-35b-a3b", "glm-5-4", "glm-5-4-high", "glm-5-4-low",
-           "minimax-m4", "ling-3-2-flash"}
+           "minimax-m4", "ling-3-2-flash", "muse-ember-1-1"}
     releases = [model for model in MODELS if model["id"] in ids]
     assert len(releases) == len(ids)
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
@@ -214,15 +216,22 @@ def check_new_releases(browser, url):
     page.get_by_role("button", name="Documentation", exact=True).click()
     assert set(page.locator(".recharts-yAxis-tick-labels text").all_text_contents()) == {
         model["shortName"] for model in releases
-    }, "New-model score rankings must include unpriced models"
+    }, "New-model score rankings must retain every selected release"
     page.get_by_role("button", name="Documentation", exact=True).click()
-    page.get_by_role("button", name="Show only Ling 3.2 Flash", exact=True).click()
-    ling = next(model for model in releases if model["id"] == "ling-3-2-flash")
-    check_selection(page, [ling])
+    # Ling now publishes costs. Pick a currently scored model without costs
+    # rather than hardcoding yesterday's source gap into this empty-state test.
+    unpriced = next(model for model in MODELS if (
+        isinstance(model.get("intelligenceIndex"), (int, float))
+        and all(model.get(key) is None for key in ("blendedPrice", "costToRunIndex", "costPerTask"))
+        and model.get("code2videoElo") is None
+    ))
+    page.get_by_role("button", name="Clear All", exact=True).click()
+    page.locator(f'#model-filter-content button[data-model-id="{unpriced["id"]}"]').click()
+    check_selection(page, [unpriced])
     for label, cost in [("Price / 1M tokens", "blendedPrice"), ("Total cost to run", "costToRunIndex"),
                         ("Cost per task", "costPerTask")]:
         page.get_by_role("button", name=label, exact=True).click()
-        check_chart(page, [ling], cost=cost)
+        check_chart(page, [unpriced], cost=cost)
         expect(page.get_by_text("Scores are available, but pricing or evaluation costs are missing", exact=False)).to_be_visible()
     page.get_by_role("button", name=re.compile("^Video Creation in Code")).click()
     expect(page.get_by_text("No selected models have Video Creation in Code scores.", exact=False)).to_be_visible()
@@ -268,9 +277,9 @@ def main():
             run_context(browser, args.url, mobile=True)
             print("PASS: touch-sized viewport")
             check_effort_families(browser, args.url)
-            print("PASS: GPT-6.2/Neon/GLM-5.4 highest-effort defaults, connected variants, exact cost tooltips, score rankings and current index labels")
+            print("PASS: GPT-6.2/Neon/GLM-5.4/Ember highest-effort defaults, separate Ember generations, connected variants, exact cost tooltips, score rankings and current index labels")
             check_new_releases(browser, args.url)
-            print("PASS: seven new records, default visibility, Terminal-Bench 4.1, Ling missing-cost/score states, score-only rankings and selection restore")
+            print("PASS: eight December records, default visibility, Terminal-Bench 4.1, missing-cost/score states, score-only rankings and selection restore")
             browser.close()
     finally:
         if server:
