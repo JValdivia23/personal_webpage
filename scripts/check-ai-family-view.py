@@ -25,8 +25,8 @@ DEFAULT_HIDDEN = set(re.findall(
     r'"([^"]+)"', PAGE_SOURCE.split("const DEFAULT_HIDDEN_IDS", 1)[1].split("]);", 1)[0],
 ))
 FILTER_VERSION = re.search(r"const FILTER_VERSION\s*=\s*(\d+)", PAGE_SOURCE).group(1)
-EFFORT = re.compile(r"^(.*?)\s+\((non-reasoning|low|medium|high|xhigh|max)( with fallback)?\)$", re.I)
-EFFORT_ORDER = {"non-reasoning": 0, "low": 1, "medium": 2, "high": 3, "xhigh": 4, "max": 5}
+EFFORT = re.compile(r"^(.*?)\s+\((non-reasoning|low|medium|high|xhigh|max|persistent)( with fallback)?\)$", re.I)
+EFFORT_ORDER = {"non-reasoning": 0, "low": 1, "medium": 2, "high": 3, "xhigh": 4, "max": 5, "persistent": 6}
 
 
 def family(model):
@@ -130,10 +130,11 @@ def run_context(browser, url, saved_hidden=None, mobile=False, saved_version=Non
 
 
 def check_effort_families(browser, url):
-    """Verify max/xhigh defaults, effort-specific costs, and actual connections."""
+    """Verify highest-effort defaults, effort-specific costs, and actual connections."""
     families = [
         ("OpenAI", "GPT-6.2 Sol", "max", 5),
         ("OpenAI", "GPT-6.2 Astra", "max", 5),
+        ("OpenAI", "GPT-6.3 Astra", "persistent", 6),
         ("Google", "Gemini 4 Neon", "xhigh", 4),
         ("Z AI", "GLM-5.4", "max", 3),
         ("Meta", "Muse Ember", "max", 2),
@@ -273,11 +274,11 @@ def main():
             run_context(browser, args.url, {model["id"] for model in MODELS} - selected)
             print("PASS: saved max-only selection and explicit non-reasoning override")
             run_context(browser, args.url, {"muse-ember"}, saved_version=str(int(FILTER_VERSION) - 1))
-            print("PASS: previous filter-version migration preserves user-hidden models and applies max-only defaults")
+            print("PASS: previous filter-version migration preserves user-hidden models and applies highest-effort defaults")
             run_context(browser, args.url, mobile=True)
             print("PASS: touch-sized viewport")
             check_effort_families(browser, args.url)
-            print("PASS: GPT-6.2/Neon/GLM-5.4/Ember highest-effort defaults, separate Ember generations, connected variants, exact cost tooltips, score rankings and current index labels")
+            print("PASS: effort-family defaults, connected variants including Astra Persistent, exact cost tooltips, score rankings and current index labels")
             check_new_releases(browser, args.url)
             print("PASS: eight December records, default visibility, Terminal-Bench 4.1, missing-cost/score states, score-only rankings and selection restore")
             browser.close()

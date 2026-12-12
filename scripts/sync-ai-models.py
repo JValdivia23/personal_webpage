@@ -50,6 +50,7 @@ TARGET_URL = (
     "gpt-6-1-sol,gpt-6-1-sol-xhigh,gpt-6-1-sol-high,gpt-6-1-sol-medium,gpt-6-1-sol-low,gpt-6-1-terra,gpt-6-1-terra-xhigh,gpt-6-1-terra-high,gpt-6-1-terra-medium,gpt-6-1-terra-low,gpt-6-1-terra-non-reasoning,"
     "gpt-6-2-sol,gpt-6-2-sol-xhigh,gpt-6-2-sol-high,gpt-6-2-sol-medium,gpt-6-2-sol-low,"
     "gpt-6-2-astra,gpt-6-2-astra-xhigh,gpt-6-2-astra-high,gpt-6-2-astra-medium,gpt-6-2-astra-low,"
+    "gpt-6-3-astra,gpt-6-3-astra-persistent,gpt-6-3-astra-xhigh,gpt-6-3-astra-high,gpt-6-3-astra-medium,gpt-6-3-astra-low,"
     "gpt-6-luna,gpt-6-luna-xhigh,gpt-6-luna-high,gpt-6-luna-medium,gpt-6-luna-low,gpt-6-luna-non-reasoning,"
     "gpt-6-astra,gpt-6-astra-xhigh,gpt-6-astra-high,gpt-6-astra-medium,gpt-6-astra-low,"
     "muse-spark,muse-spark-1-2,muse-spark-1-3,muse-spark-1-3-xhigh,muse-spark-open,muse-ember,muse-ember-xhigh,muse-ember-1-1,muse-wonder,muse-wonder-full,"
@@ -163,26 +164,52 @@ def validate_source_model(raw: dict, slug: str, text: str) -> None:
 
 
 def extract_code2video_models(text: str) -> dict[str, dict]:
-    """Evaluation rows include benchmark-specific canonical token counts."""
+    """Read both the evaluation chart's rows and the older full model rows."""
     for rows in _property_values(text, "initialModels"):
         if not isinstance(rows, list):
             continue
-        matches = [row for row in rows if isinstance(row, dict)
-                   and row.get("slug") and row.get("code2videoElo") is not None]
-        if matches:
-            models = {row["slug"]: row for row in matches}
-            if len(models) != len(matches):
+        models = {}
+        for row in rows:
+            if not isinstance(row, dict) or not row.get("slug"):
+                continue
+            slug = row["slug"]
+            if row.get("code2videoElo") is None:
+                if row.get("score") is None or not isinstance(row.get("eloByAxis"), dict):
+                    continue
+                row = {
+                    "slug": slug,
+                    "code2videoElo": row["score"],
+                    "code2videoBreakdown": {
+                        "lower95ci": row.get("lower95ci"),
+                        "upper95ci": row.get("upper95ci"),
+                    },
+                    "evalCost": row.get("evalCost"),
+                }
+            if slug in models:
                 raise ValueError("Duplicate Code2Video-AA model slugs")
+            models[slug] = row
+        if models:
             return models
     raise ValueError("No Code2Video-AA evaluation rows found")
 
 
 def code2video_costs(raw: dict) -> tuple[float | None, float | None]:
-    """Estimate contestant API costs from AA's uncached, single-call tokens.
+    """Use AA's evaluation cost estimate or reconstruct it from legacy rows.
 
     Code2Video-AA runs 114 briefs once. Do not borrow Intelligence Index costs,
     assume missing token counts are zero, or guess future cache accounting.
     """
+    if "evalCost" in raw:
+        evaluation_cost = raw["evalCost"]
+        if evaluation_cost is not None and not isinstance(evaluation_cost, dict):
+            raise ValueError("Invalid Code2Video-AA evaluation cost")
+        total = (evaluation_cost or {}).get("total")
+        if total is None:
+            return None, None
+        if type(total) not in (int, float) or not math.isfinite(total) or total < 0:
+            raise ValueError("Invalid Code2Video-AA evaluation cost total")
+        return total, total / CODE2VIDEO_TASK_COUNT
+
     counts = raw.get("canonicalEvalTokenCounts") or {}
     tokens = counts.get("code2video") or {}
     values = [tokens.get(k) for k in ("input", "answer", "reasoning")]
@@ -392,7 +419,7 @@ def clean_model(raw: dict) -> dict | None:
     # AA can omit fallback from shortName while explicitly retaining it in
     # the full model name. Keep that distinction without changing the effort.
     if "fallback" in name.lower() and "fallback" not in short_name.lower():
-        if re.search(r"\((?:non-reasoning|low|medium|high|xhigh|max)\)$", short_name, re.I):
+        if re.search(r"\((?:non-reasoning|low|medium|high|xhigh|max|persistent)\)$", short_name, re.I):
             short_name = short_name[:-1] + " with fallback)"
         else:
             short_name += " (with fallback)"
@@ -763,7 +790,7 @@ def write_output(models: list[dict]) -> None:
         "code2video": {
             "sourceUrl": CODE2VIDEO_URL,
             "taskCount": CODE2VIDEO_TASK_COUNT,
-            "costMethod": "Local estimate from AA canonical uncached contestant tokens and API prices; excludes judging and rendering",
+            "costMethod": "AA evaluation totals or legacy estimates from canonical uncached contestant tokens and API prices; excludes judging and rendering",
         },
         "models": models,
     }

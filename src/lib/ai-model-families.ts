@@ -13,9 +13,9 @@ export interface ModelFamily<T extends FamilyModel> {
   models: T[];
 }
 
-const EFFORT_SUFFIX = /^(.*?)\s+\((non-reasoning|low|medium|high|xhigh|max)( with fallback)?\)$/i;
+const EFFORT_SUFFIX = /^(.*?)\s+\((non-reasoning|low|medium|high|xhigh|max|persistent)( with fallback)?\)$/i;
 const EFFORT_ORDER: Record<string, number> = {
-  'non-reasoning': 0, low: 1, medium: 2, high: 3, xhigh: 4, max: 5,
+  'non-reasoning': 0, low: 1, medium: 2, high: 3, xhigh: 4, max: 5, persistent: 6,
 };
 
 export function modelFamilyInfo(model: FamilyModel) {

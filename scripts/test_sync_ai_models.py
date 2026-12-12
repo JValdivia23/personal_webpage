@@ -302,6 +302,28 @@ class Code2VideoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sync.extract_code2video_models(json.dumps({"initialModels": [self.row(), self.row()]}))
 
+    def test_evaluation_chart_rows_supply_scores_intervals_and_costs(self):
+        chart_row = {
+            "slug": "test-model", "score": 1500, "eloByAxis": {"craft": 1450},
+            "lower95ci": 1475, "upper95ci": 1525, "evalCost": {"total": 114},
+        }
+        generic_row = {"slug": "other-model", "score": 0.5, "evalCost": {"total": 10}}
+        rows = sync.extract_code2video_models(json.dumps({"initialModels": [generic_row, chart_row]}))
+        self.assertEqual(set(rows), {"test-model"})
+        model = sync.clean_model(model_raw(code2videoElo=1500))
+        sync.enrich_code2video([model], rows)
+        self.assertEqual(model["code2videoElo"], 1500)
+        self.assertEqual(model["code2videoEloInterval"], {"lower": 1475, "upper": 1525})
+        self.assertEqual(model["code2videoCostToRun"], 114)
+        self.assertEqual(model["code2videoCostPerTask"], 1)
+
+        with self.assertRaises(ValueError):
+            sync.extract_code2video_models(json.dumps({"initialModels": [chart_row, self.row()]}))
+        self.assertEqual(sync.code2video_costs({"evalCost": None}), (None, None))
+        self.assertEqual(sync.code2video_costs({"evalCost": {"total": 0}}), (0, 0))
+        with self.assertRaises(ValueError):
+            sync.code2video_costs({"evalCost": {"total": -1}})
+
 
 class ValidationTests(unittest.TestCase):
     def models(self):

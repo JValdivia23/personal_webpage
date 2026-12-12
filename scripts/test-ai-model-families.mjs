@@ -8,6 +8,7 @@ const model = (id, shortName, provider = 'OpenAI', intelligenceIndex = null) => 
 test('groups variants by intelligence while chart lines retain effort order', () => {
   const variants = [
     model('max', 'GPT-6.1 Terra (max)', 'OpenAI', 50),
+    model('persistent', 'GPT-6.1 Terra (persistent)', 'OpenAI', 48),
     model('high', 'GPT-6.1 Terra (high)', 'OpenAI', 42),
     model('none', 'GPT-6.1 Terra (non-reasoning)', 'OpenAI', 30),
     model('xhigh', 'GPT-6.1 Terra (xhigh)', 'OpenAI', 45),
@@ -16,8 +17,8 @@ test('groups variants by intelligence while chart lines retain effort order', ()
   ];
   const [family] = groupModelFamilies(variants);
   assert.equal(family.name, 'GPT-6.1 Terra');
-  assert.deepEqual(family.models.map(m => m.id), ['max', 'xhigh', 'high', 'medium', 'none', 'low']);
-  assert.deepEqual(sortModelsByEffort(family.models).map(m => m.id), ['none', 'low', 'medium', 'high', 'xhigh', 'max']);
+  assert.deepEqual(family.models.map(m => m.id), ['max', 'persistent', 'xhigh', 'high', 'medium', 'none', 'low']);
+  assert.deepEqual(sortModelsByEffort(family.models).map(m => m.id), ['none', 'low', 'medium', 'high', 'xhigh', 'max', 'persistent']);
   assert.equal(modelFamilyInfo(model('a', 'Claude Opus 5.5 (max with fallback)')).effort, 'max with fallback');
 });
 
@@ -86,6 +87,8 @@ test('current dataset keeps Terra, Sol, Gemini and fallback variants separate an
   for (const familyName of ['GPT-6.2 Sol', 'GPT-6.2 Astra']) {
     assert.deepEqual(sortModelsByEffort(find(familyName).models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high', 'xhigh', 'max']);
   }
+  assert.deepEqual(sortModelsByEffort(find('GPT-6.3 Astra').models).map(m => modelFamilyInfo(m).effort),
+    ['low', 'medium', 'high', 'xhigh', 'max', 'persistent']);
   assert.deepEqual(sortModelsByEffort(find('Gemini 3.8 Flash').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high']);
   assert.deepEqual(sortModelsByEffort(find('Gemini 4 Hydrogen').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high', 'xhigh']);
   assert.deepEqual(sortModelsByEffort(find('Gemini 4 Neon').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high', 'xhigh']);

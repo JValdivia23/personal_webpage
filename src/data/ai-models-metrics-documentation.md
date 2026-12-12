@@ -1,8 +1,8 @@
 # AI Model Benchmark Metrics Documentation
 
 **Source:** [Artificial Analysis](https://artificialanalysis.ai)\
-**Last Updated:** 2026-12-08\
-**Models Tracked:** 168 leading LLMs\
+**Last Updated:** 2026-12-12\
+**Models Tracked:** 174 leading LLMs\
 **Intelligence Index Version:** v5.0.2 (see [current update](#intelligence-index-v502-december-2026) and [v5 migration notes](#intelligence-index-v5-october-2026))
 
 **Agent maintenance:** Start with the tracked [AI Models Maintenance guide](../../docs/AI_MODELS_MAINTENANCE.md) for setup, model additions, variants/defaults, parser troubleshooting, validation, and release instructions. This file is the metric reference, not the full operational checklist.
@@ -116,6 +116,10 @@ The new record is default-visible. It remains a separate family from the origina
 
 The December 8 snapshot retains all 167 previous records and adds Ember 1.1 for 168 total, with 102 overall scores and 100 Intelligence Index evaluation costs. No existing overall/category scores, token prices, or evaluation-cost coverage were lost. AA now publishes Ling 3.2 Flash's token prices and effort-specific evaluation costs, and marks it open weights; these changes were independently verified in full HTML and RSC objects. Ling can now appear in all cost modes. The Code2Video exceptions remain unchanged.
 
+### GPT-6.3 Astra addition (December 12, 2026)
+
+AA publishes six efforts with distinct evaluation costs, ordered Low → Medium → High → Xhigh → Max → Persistent. Persistent is the highest effort and is visible by default; the other five are selectable and enabled temporarily in Family view. The picker ranks Max above Persistent by Intelligence Index score. All six have v5.0.2 scores and costs; none has a Code2Video-AA result.
+
 ---
 
 ## Intelligence Index v5.0.1 (November 2026)
@@ -170,7 +174,7 @@ The JSON records `intelligenceIndexVersion` and `metricVersions`. The sync verif
 - **Score:** `code2videoElo`, the mean of five axis Elo ratings, anchored to GPT-5.5 (xhigh) at 1000. Higher is better. `code2videoEloInterval` stores the overall 95% comparison-sampling interval, not uncertainty across repeated tasks.
 - **Coverage:** 23 selected models have results in the October 28 snapshot; the source leaderboard has 27. We join exact model/effort slugs and do not add unrelated models or copy a family's score to its variants. Missing results remain `null`.
 - **Not part of v5:** Does not contribute to overall intelligence or any local category composite.
-- **Costs:** `code2videoCostToRun` and `code2videoCostPerTask` are separate **local contestant API cost estimates**, using the evaluation page's `canonicalEvalTokenCounts.code2video` and API prices: `(input × inputPrice + (answer + reasoning) × outputPrice) / 1,000,000`, then divide by 114 for per-task cost. This applies only to the known single-call, uncached accounting (`cacheableInput` is null/zero). Missing counts/prices or unsupported cache accounting produce `null`. Excludes judging and rendering; not an end-to-end video-production price.
+- **Costs:** `code2videoCostToRun` uses AA's exact model/effort evaluation total (`evalCost.total`); `code2videoCostPerTask` divides it by 114. Legacy rows use the same uncached API estimate, `(input × inputPrice + (answer + reasoning) × outputPrice) / 1,000,000`, from `canonicalEvalTokenCounts.code2video` and API prices. Missing estimates stay `null`. These costs exclude judging and rendering.
 - **Charts:** Code2Video uses these costs in both evaluation-cost modes, never Intelligence Index costs. Blended token price remains model-level. Score-only documentation rankings do not require pricing.
 - **Official:** https://artificialanalysis.ai/evaluations/code2video-aa
 

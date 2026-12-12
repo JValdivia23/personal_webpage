@@ -178,7 +178,7 @@ const METRICS: MetricDef[] = [
     testBadge: "Code2Video-AA",
     scale: "Elo rating (higher is better)",
     fullDescription:
-      "AA's implementation of HeyGen's Code2Video Bench evaluates 114 design briefs (39 public, 75 private). Each model writes a HyperFrames HTML/GSAP composition in one call without tools; the rendered videos are compared by a Gemini 4 Argon judge on engagement, prompt intent, composition, temporal consistency, and craft. Overall Elo is the mean of five axis ratings, anchored to GPT-5.5 (xhigh) at 1000. Confidence intervals reflect comparison sampling, not repeated task runs. Tests designing videos in code, not native video generation. This is standalone: it is not included in Intelligence Index v5 or our category composites. Its cost modes use separate local estimates from AA's contestant token counts and API prices, excluding judging and rendering, never Intelligence Index costs.",
+      "AA's implementation of HeyGen's Code2Video Bench evaluates 114 design briefs (39 public, 75 private). Each model writes a HyperFrames HTML/GSAP composition in one call without tools; the rendered videos are compared by a Gemini 4 Argon judge on engagement, prompt intent, composition, temporal consistency, and craft. Overall Elo is the mean of five axis ratings, anchored to GPT-5.5 (xhigh) at 1000. Confidence intervals reflect comparison sampling, not repeated task runs. Tests designing videos in code, not native video generation. This standalone evaluation uses its own contestant API cost estimates based on AA's evaluation data, excluding judging and rendering.",
     officialUrl: "https://artificialanalysis.ai/evaluations/code2video-aa",
   },
   {
@@ -915,7 +915,7 @@ function ModelFilterPanel({
 // On version mismatch, the saved selection is merged with the new defaults
 // (preserving saved hidden IDs, but reapplying default-hidden IDs). On version match, the saved
 // selection is loaded as-is.
-const FILTER_VERSION = 24;
+const FILTER_VERSION = 25;
 const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
   // GLM-5.4 — Max by default; High/Low are available individually and in Family view.
   "glm-5-4-high",
@@ -1031,6 +1031,12 @@ const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
   "gpt-6-2-astra-high",
   "gpt-6-2-astra-medium",
   "gpt-6-2-astra-low",
+  // GPT-6.3 Astra — Persistent is the highest effort, above Max.
+  "gpt-6-3-astra",
+  "gpt-6-3-astra-xhigh",
+  "gpt-6-3-astra-high",
+  "gpt-6-3-astra-medium",
+  "gpt-6-3-astra-low",
   // Superseded generations — hidden, enable to compare
   "deepseek-v4-flash",
   "deepseek-v4-flash-vision",
