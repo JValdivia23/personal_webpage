@@ -92,6 +92,12 @@ test('current dataset keeps Terra, Sol, Gemini and fallback variants separate an
   assert.deepEqual(sortModelsByEffort(find('Gemini 3.8 Flash').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high']);
   assert.deepEqual(sortModelsByEffort(find('Gemini 4 Hydrogen').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high', 'xhigh']);
   assert.deepEqual(sortModelsByEffort(find('Gemini 4 Neon').models).map(m => modelFamilyInfo(m).effort), ['low', 'medium', 'high', 'xhigh']);
+  assert.deepEqual(sortModelsByEffort(find('Gemini Helium').models).map(m => modelFamilyInfo(m).effort),
+    ['minimal', 'low', 'medium', 'high', 'xhigh']);
+  for (const familyName of ['Claude Opus 5.6', 'Claude Sonnet 5.6']) {
+    assert.deepEqual(sortModelsByEffort(find(familyName).models).map(m => modelFamilyInfo(m).effort),
+      ['low', 'medium', 'high', 'xhigh', 'max'].map(effort => `${effort} with fallback`));
+  }
   assert.deepEqual(sortModelsByEffort(find('GLM-5.4').models).map(m => modelFamilyInfo(m).effort), ['low', 'high', 'max']);
   assert.ok(find('Claude Opus 5.5').models.every(m => modelFamilyInfo(m).effort.includes('fallback')));
 });

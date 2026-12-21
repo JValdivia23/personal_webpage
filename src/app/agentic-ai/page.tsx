@@ -926,7 +926,7 @@ function ModelFilterPanel({
 // On version mismatch, the saved selection is merged with the new defaults
 // (preserving saved hidden IDs, but reapplying default-hidden IDs). On version match, the saved
 // selection is loaded as-is.
-const FILTER_VERSION = 25;
+const FILTER_VERSION = 26;
 const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
   // GLM-5.4 — Max by default; High/Low are available individually and in Family view.
   "glm-5-4-high",
@@ -1003,6 +1003,11 @@ const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
   "gemini-4-neon-high",
   "gemini-4-neon-medium",
   "gemini-4-neon-low",
+  // Gemini Helium lower efforts — xhigh stays visible
+  "gemini-helium-high",
+  "gemini-helium-medium",
+  "gemini-helium-low",
+  "gemini-helium-minimal",
   // Grok 4.7 high — 0.12 below xhigh, hidden as near-duplicate
   "grok-4-7-high",
   // Claude Opus 5.5 lower efforts — hidden, max only visible
@@ -1010,6 +1015,11 @@ const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
   "claude-opus-5-5-high",
   "claude-opus-5-5-medium",
   "claude-opus-5-5-low",
+  // Claude Opus 5.6 lower efforts — max stays visible
+  "claude-opus-5-6-xhigh",
+  "claude-opus-5-6-high",
+  "claude-opus-5-6-medium",
+  "claude-opus-5-6-low",
   // Muse Spark 1.3 lower effort — hidden, max only visible
   "muse-spark-1-3-xhigh",
   // Claude Sonnet 5.5 lower efforts — hidden, max only visible
@@ -1017,6 +1027,11 @@ const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
   "claude-sonnet-5-5-high",
   "claude-sonnet-5-5-medium",
   "claude-sonnet-5-5-low",
+  // Claude Sonnet 5.6 lower efforts — max stays visible
+  "claude-sonnet-5-6-xhigh",
+  "claude-sonnet-5-6-high",
+  "claude-sonnet-5-6-medium",
+  "claude-sonnet-5-6-low",
   // Claude Haiku 5.5 lower efforts — hidden, max only visible
   "claude-haiku-5-5-xhigh",
   "claude-haiku-5-5-high",

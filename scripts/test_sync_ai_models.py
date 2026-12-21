@@ -143,6 +143,9 @@ class CategoryTests(unittest.TestCase):
         model = sync.clean_model(model_raw(name="Example (Max, Default Fallback)",
                                            shortName="Example (max)"))
         self.assertEqual(model["shortName"], "Example (max with fallback)")
+        model = sync.clean_model(model_raw(name="Example (Minimal, Default Fallback)",
+                                           shortName="Example (minimal)"))
+        self.assertEqual(model["shortName"], "Example (minimal with fallback)")
         model = sync.clean_model(model_raw(name="Example (Opus Fallback)", shortName="Example"))
         self.assertEqual(model["shortName"], "Example (with fallback)")
         model = sync.clean_model(model_raw(name="Example (Max)", shortName="Example (max)"))

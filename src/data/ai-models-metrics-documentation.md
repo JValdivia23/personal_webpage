@@ -2,7 +2,7 @@
 
 **Source:** [Artificial Analysis](https://artificialanalysis.ai)\
 **Last Updated:** 2026-12-21\
-**Models Tracked:** 175 leading LLMs\
+**Models Tracked:** 190 leading LLMs\
 **Intelligence Index Version:** v5.1 (see [current update](#intelligence-index-v51-december-2026) and [v5 migration notes](#intelligence-index-v5-october-2026))
 
 **Agent maintenance:** Start with the tracked [AI Models Maintenance guide](../../docs/AI_MODELS_MAINTENANCE.md) for setup, model additions, variants/defaults, parser troubleshooting, validation, and release instructions. This file is the metric reference, not the full operational checklist.
@@ -101,9 +101,17 @@ The source catalog identifies the active version, even on pages with no overall 
 
 Meta's [Muse Glimmer 1.5 (xhigh)](https://artificialanalysis.ai/models/muse-glimmer-1-5) is default-visible. AA reports open weights, a 1,048,576-token context window, and no API prices, evaluation costs, or Code2Video-AA score. It can appear in score rankings without a cost plot point.
 
-The December 21 snapshot has 68 overall v5.1 scores and 66 sets of evaluation costs across 175 tracked models, compared with 108 scores and 106 sets of costs in the v5.0.2 snapshot. Models without scores or costs in the new suite remain selectable, with unavailable values left null. Token-price and Code2Video-AA coverage held steady.
+The initial December 21 snapshot had 68 overall v5.1 scores and 66 sets of evaluation costs across 175 tracked models, compared with 108 scores and 106 sets of costs in the v5.0.2 snapshot. Models without scores or costs in the new suite remain selectable, with unavailable values left null. Token-price and Code2Video-AA coverage held steady.
 
 AA reassigned `deepseek-v4-1-flash` to the December 14 release. The existing September 10 release is still tracked at `deepseek-v4-1-flash-0910`, retaining its separate Code2Video-AA result and any saved hidden selection.
+
+### Gemini Helium and Claude 5.6 families (December 21, 2026)
+
+[Gemini Helium](https://artificialanalysis.ai/models/gemini-helium) adds five efforts, connected in Family view from Minimal → Low → Medium → High → Xhigh. [Claude Opus 5.6](https://artificialanalysis.ai/models/claude-opus-5-6) and [Claude Sonnet 5.6](https://artificialanalysis.ai/models/claude-sonnet-5-6) each add Low → Medium → High → Xhigh → Max, with AA's fallback labels.
+
+Helium Xhigh and both Claude Max variants are visible by default. Filter version 26 applies the twelve new default-hidden IDs. AA publishes v5.1 scores, token prices, and effort-specific Intelligence Index evaluation costs for all fifteen entries. Code2Video-AA has no published result for these entries.
+
+This snapshot tracks 190 models, with 83 overall scores and 81 sets of Intelligence Index evaluation costs.
 
 ---
 

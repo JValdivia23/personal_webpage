@@ -57,7 +57,10 @@ TARGET_URL = (
     "gemini-3-1-pro-preview,gemini-3-5-flash,gemini-3-6-flash,gemini-3-7-flash,gemini-3-7-flash-medium,gemini-3-7-flash-low,gemini-3-8-flash,gemini-3-8-flash-medium,gemini-3-8-flash-low,gemini-4-argon,gemini-4-carbon,"
     "gemini-4-hydrogen,gemini-4-hydrogen-high,gemini-4-hydrogen-medium,gemini-4-hydrogen-low,"
     "gemini-4-neon,gemini-4-neon-high,gemini-4-neon-medium,gemini-4-neon-low,"
+    "gemini-helium,gemini-helium-high,gemini-helium-medium,gemini-helium-low,gemini-helium-minimal,"
     "claude-sonnet-4-6-adaptive,claude-sonnet-5,claude-sonnet-5-5,claude-sonnet-5-5-xhigh,claude-sonnet-5-5-high,claude-sonnet-5-5-medium,claude-sonnet-5-5-low,claude-haiku-5-5,claude-haiku-5-5-xhigh,claude-haiku-5-5-high,claude-haiku-5-5-medium,claude-haiku-5-5-low,claude-opus-4-7,claude-opus-4-8,claude-opus-5,claude-opus-5-5,claude-opus-5-5-xhigh,claude-opus-5-5-high,claude-opus-5-5-medium,claude-opus-5-5-low,"
+    "claude-opus-5-6,claude-opus-5-6-xhigh,claude-opus-5-6-high,claude-opus-5-6-medium,claude-opus-5-6-low,"
+    "claude-sonnet-5-6,claude-sonnet-5-6-xhigh,claude-sonnet-5-6-high,claude-sonnet-5-6-medium,claude-sonnet-5-6-low,"
     "deepseek-v4-flash,deepseek-v4-flash-vision,deepseek-v4-pro,deepseek-v4-1-flash-0910,deepseek-v4-1-flash-1017,"
     "deepseek-v3-2-reasoning,grok-4-20,grok-4-3,grok-4-5,grok-4-6,grok-4-7,grok-4-7-high,minimax-m2-7,minimax-m3,minimax-m3-1-flash,minimax-m4,"
     "nvidia-nemotron-3-super-120b-a12b,nvidia-nemotron-3-ultra-550b-a55b,"
@@ -429,7 +432,7 @@ def clean_model(raw: dict) -> dict | None:
     # AA can omit fallback from shortName while explicitly retaining it in
     # the full model name. Keep that distinction without changing the effort.
     if "fallback" in name.lower() and "fallback" not in short_name.lower():
-        if re.search(r"\((?:non-reasoning|low|medium|high|xhigh|max|persistent)\)$", short_name, re.I):
+        if re.search(r"\((?:non-reasoning|minimal|low|medium|high|xhigh|max|persistent)\)$", short_name, re.I):
             short_name = short_name[:-1] + " with fallback)"
         else:
             short_name += " (with fallback)"

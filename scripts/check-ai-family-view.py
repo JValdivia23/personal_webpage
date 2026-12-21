@@ -25,8 +25,8 @@ DEFAULT_HIDDEN = set(re.findall(
     r'"([^"]+)"', PAGE_SOURCE.split("const DEFAULT_HIDDEN_IDS", 1)[1].split("]);", 1)[0],
 ))
 FILTER_VERSION = re.search(r"const FILTER_VERSION\s*=\s*(\d+)", PAGE_SOURCE).group(1)
-EFFORT = re.compile(r"^(.*?)\s+\((non-reasoning|low|medium|high|xhigh|max|persistent)( with fallback)?\)$", re.I)
-EFFORT_ORDER = {"non-reasoning": 0, "low": 1, "medium": 2, "high": 3, "xhigh": 4, "max": 5, "persistent": 6}
+EFFORT = re.compile(r"^(.*?)\s+\((non-reasoning|minimal|low|medium|high|xhigh|max|persistent)( with fallback)?\)$", re.I)
+EFFORT_ORDER = {"non-reasoning": 0, "minimal": 1, "low": 2, "medium": 3, "high": 4, "xhigh": 5, "max": 6, "persistent": 7}
 
 
 def family(model):
@@ -84,6 +84,17 @@ def check_selection(page, selected):
         "els => els.map(el => el.dataset.modelId)",
     ))
     assert actual == {model["id"] for model in selected}, "Models panel and chart selection must agree"
+
+
+def check_overall_rankings(page, models):
+    expected = sorted(model["shortName"] for model in models if model["intelligenceIndex"] is not None)
+    ticks = page.locator(".recharts-yAxis-tick-labels text")
+    expect(ticks).to_have_count(len(expected))
+    # Recharts wraps long labels into separate SVG spans, one per line.
+    labels = ticks.evaluate_all("""ticks => ticks.map(tick =>
+      Array.from(tick.querySelectorAll('tspan'), line => line.textContent).join(' ')
+    )""")
+    assert sorted(labels) == expected, f"Unexpected score-only rankings: {labels}"
 
 
 def run_context(browser, url, saved_hidden=None, mobile=False, saved_version=None, expected_hidden=None):
@@ -146,6 +157,9 @@ def check_effort_families(browser, url):
         ("OpenAI", "GPT-6.2 Astra", "max", 5),
         ("OpenAI", "GPT-6.3 Astra", "persistent", 6),
         ("Google", "Gemini 4 Neon", "xhigh", 4),
+        ("Google", "Gemini Helium", "xhigh", 5),
+        ("Anthropic", "Claude Opus 5.6", "max", 5),
+        ("Anthropic", "Claude Sonnet 5.6", "max", 5),
         ("Z.ai", "GLM-5.4", "max", 3),
         ("Meta", "Muse Ember", "max", 2),
         ("Meta", "Muse Ember 1.1", "max", 1),
@@ -183,10 +197,7 @@ def check_effort_families(browser, url):
                     expected_cost = f"${value:.4f}" if value < 0.01 else f"${value:.2f}"
                     expect(tooltip.locator(".text-emerald-400")).to_have_text(expected_cost)
         page.get_by_role("button", name="Documentation", exact=True).click()
-        ranking_labels = page.locator(".recharts-yAxis-tick-labels text").all_text_contents()
-        assert set(ranking_labels) == {
-            model["shortName"] for model in variants if model["intelligenceIndex"] is not None
-        }, "Score rankings must include exactly the scored variants, including those without prices"
+        check_overall_rankings(page, variants)
         page.get_by_role("button", name="Documentation", exact=True).click()
     page.get_by_role("button", name="Family view on", exact=True).click()
     assert page.evaluate("localStorage.getItem('hiddenModelIds')") == saved
@@ -224,9 +235,7 @@ def check_new_releases(browser, url):
     check_chart(page, releases, metric="terminalbenchV41", cost="costPerTask")
     page.get_by_role("button", name=re.compile(r"^Overall Intelligence")).click()
     page.get_by_role("button", name="Documentation", exact=True).click()
-    assert set(page.locator(".recharts-yAxis-tick-labels text").all_text_contents()) == {
-        model["shortName"] for model in releases if model["intelligenceIndex"] is not None
-    }, "New-model score rankings must retain every scored release"
+    check_overall_rankings(page, releases)
     page.get_by_role("button", name="Documentation", exact=True).click()
     # Ling now publishes costs. Pick a currently scored model without costs
     # rather than hardcoding yesterday's source gap into this empty-state test.
@@ -289,7 +298,7 @@ def main():
             run_context(browser, args.url, mobile=True)
             print("PASS: touch-sized viewport")
             check_effort_families(browser, args.url)
-            print("PASS: effort-family defaults, connected variants including Astra Persistent, exact cost tooltips, score rankings and current index labels")
+            print("PASS: effort-family defaults and connections, including Astra Persistent and Helium Minimal; exact cost tooltips and rankings")
             check_new_releases(browser, args.url)
             print("PASS: December releases including Muse Glimmer, default visibility, Terminal-Bench 4.1, missing-cost/score states, score-only rankings and selection restore")
             browser.close()

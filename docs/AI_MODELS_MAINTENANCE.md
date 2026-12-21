@@ -25,6 +25,8 @@ The Muse Glimmer 1.5 refresh adds `muse-glimmer-1-5` (Meta, xhigh), its only pub
 
 The same refresh retains the September 10 DeepSeek V4.1 Flash record under `deepseek-v4-1-flash-0910`, because AA reassigned its undated slug to the December 14 model. The dated slug matches the original Code2Video-AA result as well. The page migrates saved hidden IDs when loading the selection. AA also renamed the GLM creator to `Z.ai`, which uses the existing color in both palettes.
 
+The Gemini Helium, Claude Opus 5.6, and Claude Sonnet 5.6 addition tracks five efforts per family. Helium Xhigh and both Claude Max efforts are default-visible; filter version 26 hides the other twelve by default. Helium Minimal is ordered before Low in Family view. Keep the Claude fallback labels and each effort's own evaluation costs.
+
 The December 7 update adopted v5.0.2 with Tencent Hy4 Flash, Qwen4 35B A3B, GLM-5.4 (Max/High/Low), MiniMax-M4, and Ling 3.2 Flash. It switched Coding to Terminal-Bench 4.1 and FrontierCode 2.0's regraded scores; those components continue in v5.1.
 
 GLM Low became verifiable after the initial review; High was subsequently verified and requested before final live verification. Max is default-visible; High/Low are default-hidden (filter version 24) and temporarily enabled in Family view, connected Low → High → Max. All three retain their exact effort-specific costs. The other four new releases are default-visible. Ling initially lacked token prices/evaluation costs, but that gap was resolved on December 8 (see below). MiniMax-M3 now shares the verified Code2Video score-only exception described below. Read current counts, versions, and source coverage from the actual files.
