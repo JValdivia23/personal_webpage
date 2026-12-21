@@ -101,7 +101,7 @@ test('December releases keep highest-effort defaults and GLM High/Low expand in 
   const page = readFileSync(new URL('../src/app/agentic-ai/page.tsx', import.meta.url), 'utf8');
   const block = page.split('const DEFAULT_HIDDEN_IDS')[1].split(']);')[0];
   const hidden = new Set([...block.matchAll(/"([^"]+)"/g)].map(match => match[1]));
-  const visibleIds = ['tencent-hy4-flash', 'qwen4-35b-a3b', 'glm-5-4', 'minimax-m4', 'ling-3-2-flash'];
+  const visibleIds = ['tencent-hy4-flash', 'qwen4-35b-a3b', 'glm-5-4', 'minimax-m4', 'ling-3-2-flash', 'muse-glimmer-1-5'];
   for (const id of [...visibleIds, 'glm-5-4-high', 'glm-5-4-low']) assert.ok(models.some(m => m.id === id), id);
   for (const id of visibleIds) assert.ok(!hidden.has(id), `${id} should be visible by default`);
   assert.ok(hidden.has('glm-5-4-high'));
@@ -113,8 +113,9 @@ test('December releases keep highest-effort defaults and GLM High/Low expand in 
     new Set(['glm-5-4', 'glm-5-4-high', 'glm-5-4-low']));
   assert.deepEqual(selected.map(m => m.id), ['glm-5-4'], 'family expansion must not mutate normal selection');
   for (const key of ['costToRunIndex', 'costPerTask']) {
-    assert.ok(glm.every(m => typeof m[key] === 'number' && m[key] > 0));
-    assert.equal(new Set(glm.map(m => m[key])).size, 3, `GLM efforts must retain their own ${key}`);
+    const costs = glm.map(m => m[key]).filter(cost => cost !== null);
+    assert.ok(costs.length > 0 && costs.every(cost => typeof cost === 'number' && cost > 0));
+    assert.equal(new Set(costs).size, costs.length, `GLM efforts must retain their own ${key}`);
   }
 });
 

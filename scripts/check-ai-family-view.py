@@ -56,7 +56,7 @@ def check_chart(page, selected, metric="intelligenceIndex", cost="blendedPrice")
     }))""")
     assert set(circles) == expected, f"Wrong plotted models: missing={expected - circles.keys()}, extra={circles.keys() - expected}"
     if page.get_by_role("button", name="Family view on", exact=True).count() == 0:
-        return
+        return expected
     expected_segments = []
     groups = {}
     for model in selected:
@@ -70,6 +70,13 @@ def check_chart(page, selected, metric="intelligenceIndex", cost="blendedPrice")
       ['x1', 'y1', 'x2', 'y2'].map(attr => Number(el.getAttribute(attr))))""")
     rounded = lambda segments: Counter(tuple(round(value, 4) for value in segment) for segment in segments)
     assert rounded(expected_segments) == rounded(actual_segments), "Family connections must end at their actual variant circles"
+    return expected
+
+
+def check_unplotted(page, models, plotted):
+    expected = {model["shortName"] for model in models if model["id"] not in plotted} if plotted else set()
+    listed = page.locator("main.min-w-0 details li").all_text_contents()
+    assert set(listed) == expected, "Unplotted variants must be disclosed when the chart has points"
 
 
 def check_selection(page, selected):
@@ -79,7 +86,7 @@ def check_selection(page, selected):
     assert actual == {model["id"] for model in selected}, "Models panel and chart selection must agree"
 
 
-def run_context(browser, url, saved_hidden=None, mobile=False, saved_version=None):
+def run_context(browser, url, saved_hidden=None, mobile=False, saved_version=None, expected_hidden=None):
     context = browser.new_context(viewport={"width": 390 if mobile else 1440, "height": 1000},
                                   has_touch=mobile, is_mobile=mobile)
     if saved_hidden is not None:
@@ -94,9 +101,12 @@ def run_context(browser, url, saved_hidden=None, mobile=False, saved_version=Non
     hidden = DEFAULT_HIDDEN if saved_hidden is None else saved_hidden
     if saved_hidden is not None and saved_version and saved_version != FILTER_VERSION:
         hidden = hidden | DEFAULT_HIDDEN
+    if expected_hidden is not None:
+        hidden = expected_hidden
     selected = [model for model in MODELS if model["id"] not in hidden]
     saved = page.evaluate("localStorage.getItem('hiddenModelIds')")
     check_selection(page, selected)
+    assert set(json.loads(saved)) == hidden, "Saved hidden IDs must match the loaded selection"
     check_chart(page, selected)
     page.get_by_role("button", name="Family view off", exact=True).click()
     expanded = expand(selected)
@@ -136,7 +146,7 @@ def check_effort_families(browser, url):
         ("OpenAI", "GPT-6.2 Astra", "max", 5),
         ("OpenAI", "GPT-6.3 Astra", "persistent", 6),
         ("Google", "Gemini 4 Neon", "xhigh", 4),
-        ("Z AI", "GLM-5.4", "max", 3),
+        ("Z.ai", "GLM-5.4", "max", 3),
         ("Meta", "Muse Ember", "max", 2),
         ("Meta", "Muse Ember 1.1", "max", 1),
     ]
@@ -160,14 +170,12 @@ def check_effort_families(browser, url):
         for label, cost in [("Price / 1M tokens", "blendedPrice"), ("Total cost to run", "costToRunIndex"),
                             ("Cost per task", "costPerTask")]:
             page.get_by_role("button", name=label, exact=True).click()
-            check_chart(page, variants, cost=cost)
-            missing = [model for model in variants if model.get(cost) is None]
-            listed = page.locator("main.min-w-0 details li").all_text_contents()
-            assert set(listed) == {model["shortName"] for model in missing}, "Missing-cost variants must be disclosed"
+            plotted = check_chart(page, variants, cost=cost)
+            check_unplotted(page, variants, plotted)
             if cost == "costPerTask":
                 for model in variants:
                     value = model.get(cost)
-                    if value is None:
+                    if model["id"] not in plotted:
                         continue
                     page.locator(f'svg g[data-model-id="{model["id"]}"] circle').hover()
                     tooltip = page.locator(".recharts-tooltip-wrapper")
@@ -176,7 +184,9 @@ def check_effort_families(browser, url):
                     expect(tooltip.locator(".text-emerald-400")).to_have_text(expected_cost)
         page.get_by_role("button", name="Documentation", exact=True).click()
         ranking_labels = page.locator(".recharts-yAxis-tick-labels text").all_text_contents()
-        assert set(ranking_labels) == {model["shortName"] for model in variants}, "Score rankings must retain variants without prices"
+        assert set(ranking_labels) == {
+            model["shortName"] for model in variants if model["intelligenceIndex"] is not None
+        }, "Score rankings must include exactly the scored variants, including those without prices"
         page.get_by_role("button", name="Documentation", exact=True).click()
     page.get_by_role("button", name="Family view on", exact=True).click()
     assert page.evaluate("localStorage.getItem('hiddenModelIds')") == saved
@@ -186,7 +196,7 @@ def check_effort_families(browser, url):
 def check_new_releases(browser, url):
     """Verify December releases and distinguish missing costs from missing scores."""
     ids = {"tencent-hy4-flash", "qwen4-35b-a3b", "glm-5-4", "glm-5-4-high", "glm-5-4-low",
-           "minimax-m4", "ling-3-2-flash", "muse-ember-1-1"}
+           "minimax-m4", "ling-3-2-flash", "muse-ember-1-1", "muse-glimmer-1-5"}
     releases = [model for model in MODELS if model["id"] in ids]
     assert len(releases) == len(ids)
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
@@ -208,16 +218,15 @@ def check_new_releases(browser, url):
     for label, cost in [("Price / 1M tokens", "blendedPrice"), ("Total cost to run", "costToRunIndex"),
                         ("Cost per task", "costPerTask")]:
         page.get_by_role("button", name=label, exact=True).click()
-        check_chart(page, releases, cost=cost)
-        missing = {model["shortName"] for model in releases if model.get(cost) is None}
-        assert set(page.locator("main.min-w-0 details li").all_text_contents()) == missing
+        plotted = check_chart(page, releases, cost=cost)
+        check_unplotted(page, releases, plotted)
     page.get_by_text("Terminal / System Ops v4.1", exact=True).click()
     check_chart(page, releases, metric="terminalbenchV41", cost="costPerTask")
     page.get_by_role("button", name=re.compile(r"^Overall Intelligence")).click()
     page.get_by_role("button", name="Documentation", exact=True).click()
     assert set(page.locator(".recharts-yAxis-tick-labels text").all_text_contents()) == {
-        model["shortName"] for model in releases
-    }, "New-model score rankings must retain every selected release"
+        model["shortName"] for model in releases if model["intelligenceIndex"] is not None
+    }, "New-model score rankings must retain every scored release"
     page.get_by_role("button", name="Documentation", exact=True).click()
     # Ling now publishes costs. Pick a currently scored model without costs
     # rather than hardcoding yesterday's source gap into this empty-state test.
@@ -273,14 +282,16 @@ def main():
             selected = {"claude-fable-5-2", "gpt-6-1-terra", "gpt-6-1-terra-non-reasoning", "muse-ember"}
             run_context(browser, args.url, {model["id"] for model in MODELS} - selected)
             print("PASS: saved max-only selection and explicit non-reasoning override")
-            run_context(browser, args.url, {"muse-ember"}, saved_version=str(int(FILTER_VERSION) - 1))
-            print("PASS: previous filter-version migration preserves user-hidden models and applies highest-effort defaults")
+            run_context(browser, args.url, {"muse-ember", "deepseek-v4-1-flash"},
+                        saved_version=str(int(FILTER_VERSION) - 1),
+                        expected_hidden=DEFAULT_HIDDEN | {"muse-ember", "deepseek-v4-1-flash-0910"})
+            print("PASS: filter-version migration applies defaults and preserves hidden selections across the DeepSeek slug change")
             run_context(browser, args.url, mobile=True)
             print("PASS: touch-sized viewport")
             check_effort_families(browser, args.url)
             print("PASS: effort-family defaults, connected variants including Astra Persistent, exact cost tooltips, score rankings and current index labels")
             check_new_releases(browser, args.url)
-            print("PASS: eight December records, default visibility, Terminal-Bench 4.1, missing-cost/score states, score-only rankings and selection restore")
+            print("PASS: December releases including Muse Glimmer, default visibility, Terminal-Bench 4.1, missing-cost/score states, score-only rankings and selection restore")
             browser.close()
     finally:
         if server:

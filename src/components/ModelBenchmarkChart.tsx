@@ -57,6 +57,7 @@ interface AIModel {
   terminalbenchV41: number | null;
   frontierCode20: number | null;
   terminalbenchScience: number | null;
+  frontierPhysics: number | null;
   hleDiamond: number | null;
   critptV2Hard: number | null;
   omniscienceAccuracy: number | null;
@@ -117,6 +118,7 @@ const PROVIDER_COLORS: Record<string, string> = {
   'Zhipu AI': '#6366f1',
   'Xiaomi': '#ff6900',
   'Z AI': '#6366f1',
+  'Z.ai': '#6366f1',
   'Tencent': '#0052d9',
   'InclusionAI': '#a855f7',
   'Unknown': '#9ca3af',

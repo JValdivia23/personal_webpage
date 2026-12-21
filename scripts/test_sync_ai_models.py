@@ -19,7 +19,7 @@ def model_raw(**overrides):
         "creator": {"name": "Test Provider"}, "intelligenceIndex": 50,
         "price1mInputTokens": 4, "price1mOutputTokens": 20,
         "terminalBench40": 0.9, "terminalBench41": 0.5, "frontierCode20": 0.4,
-        "terminalBenchScience": 0.6, "critptAgenticHard": 0.7,
+        "terminalBenchScience": 0.6, "frontierphysics": 0.35, "critptAgenticHard": 0.7,
         "hleDiamond": 0.8, "omniscienceAccuracy": 0.6,
         "omniscienceHallucinationRate": 0.25,
         "briefcaseBreakdown": {"overall": {"elo": 1500}},
@@ -30,19 +30,31 @@ def model_raw(**overrides):
     return raw
 
 
+def index_source(version=sync.INTELLIGENCE_INDEX_VERSION, **other_fields):
+    return json.dumps({
+        "generalEvaluations": [{
+            "name": f"Artificial Analysis Intelligence Index v{version}",
+            "href": "/evaluations/artificial-analysis-intelligence-index",
+        }],
+        **other_fields,
+    })
+
+
 class CategoryTests(unittest.TestCase):
     def test_v5_weights(self):
         model = sync.clean_model(model_raw())
         self.assertAlmostEqual(model["codingIndex"], 44)
         self.assertAlmostEqual(model["knowledgeWorkIndex"], 50)
-        self.assertAlmostEqual(model["scienceIndex"], 64)
+        self.assertAlmostEqual(model["scienceIndex"], 50)
+        self.assertEqual(model["critptV2Hard"], 0.7)
+        self.assertEqual(model["frontierPhysics"], 0.35)
         self.assertAlmostEqual(model["generalIndex"], 71)
 
     def test_each_required_component_is_required(self):
         dependencies = {
             "codingIndex": ["frontierCode20", "terminalBench41"],
             "knowledgeWorkIndex": ["briefcaseBreakdown", "automationBenchPartialScore", "gdpPdfAllPass"],
-            "scienceIndex": ["terminalBenchScience", "critptAgenticHard"],
+            "scienceIndex": ["terminalBenchScience", "frontierphysics"],
             "generalIndex": ["omniscienceAccuracy", "omniscienceHallucinationRate", "hleDiamond"],
         }
         for category, keys in dependencies.items():
@@ -51,10 +63,10 @@ class CategoryTests(unittest.TestCase):
                     self.assertIsNone(sync.clean_model(model_raw(**{key: None}))[category])
 
     def test_zero_is_not_missing(self):
-        model = sync.clean_model(model_raw(frontierCode20=0, terminalBench41=0,
-                                          terminalBenchScience=0, critptAgenticHard=0,
-                                          omniscienceAccuracy=0, omniscienceHallucinationRate=0,
-                                          hleDiamond=0))
+        model = sync.clean_model(model_raw(
+            frontierCode20=0, terminalBench41=0, terminalBenchScience=0, frontierphysics=0,
+            omniscienceAccuracy=0, omniscienceHallucinationRate=0, hleDiamond=0,
+        ))
         self.assertEqual(model["codingIndex"], 0)
         self.assertEqual(model["scienceIndex"], 0)
         self.assertEqual(model["generalIndex"], 20)  # 100% non-hallucination
@@ -66,9 +78,10 @@ class CategoryTests(unittest.TestCase):
                 self.assertAlmostEqual(model["knowledgeWorkIndex"], expected)
 
     def test_no_legacy_fallback_for_v5(self):
-        model = sync.clean_model(model_raw(frontierCode20=None, frontierCode=0.99, codingIndex=99,
-                                          terminalBenchScience=None, hleDiamond=None,
-                                          critptAgenticHard=None, hle=0.9, critpt=0.9))
+        model = sync.clean_model(model_raw(
+            frontierCode20=None, frontierCode=0.99, codingIndex=99, terminalBenchScience=None,
+            hleDiamond=None, frontierphysics=None, hle=0.9, critpt=0.9,
+        ))
         self.assertIsNone(model["codingIndex"])
         self.assertIsNone(model["scienceIndex"])
         self.assertIsNone(model["generalIndex"])
@@ -90,8 +103,16 @@ class CategoryTests(unittest.TestCase):
         self.assertAlmostEqual(model["codingIndex"], 44)
         self.assertEqual(model["terminalbenchV40"], 0.9)
         self.assertEqual(model["terminalbenchV41"], 0.5)
-        self.assertAlmostEqual(model["scienceIndex"], 64)
+        self.assertAlmostEqual(model["scienceIndex"], 50)
         self.assertAlmostEqual(model["generalIndex"], 71)
+
+    def test_current_lowercase_source_fields(self):
+        raw = model_raw()
+        raw["frontiercode20"] = raw.pop("frontierCode20")
+        raw["automationbenchPartialScore"] = raw.pop("automationBenchPartialScore")
+        model = sync.clean_model(raw)
+        self.assertAlmostEqual(model["codingIndex"], 44)
+        self.assertAlmostEqual(model["knowledgeWorkIndex"], 50)
 
     def test_terminalbench_41_never_falls_back_to_40(self):
         for missing in (True, False):
@@ -171,10 +192,10 @@ class ExtractionTests(unittest.TestCase):
 
     def test_version_and_evaluation_suite_checks(self):
         raw = model_raw(intelligenceIndexEvaluations=[{"slug": s} for s in sync.V5_EVALUATIONS])
-        label = f"Intelligence Index v{sync.INTELLIGENCE_INDEX_VERSION}"
+        label = index_source()
         sync.validate_source_model(raw, raw["slug"], label)
         with self.assertRaises(ValueError):
-            sync.validate_source_model(raw, raw["slug"], "Intelligence Index v4.3.2")
+            sync.validate_source_model(raw, raw["slug"], index_source("4.3.2"))
         raw["intelligenceIndexEvaluations"] = [{"slug": "hle"}]
         with self.assertRaises(ValueError):
             sync.validate_source_model(raw, raw["slug"], label)
@@ -183,21 +204,27 @@ class ExtractionTests(unittest.TestCase):
 
     def test_source_version_must_match_exactly_not_a_prefix(self):
         raw = model_raw()
-        for version in ("5.0", "5.0.1", "5.0.20", "5.0.2.1", "5.0.2-preview", "5.1", "6.0"):
+        for version in ("5.0.2", "5.10", "5.1.1", "5.1-preview", "6.0"):
             with self.subTest(version=version), self.assertRaises(ValueError):
-                sync.validate_source_model(raw, raw["slug"], f"Intelligence Index v{version}")
-        with patch.object(sync, "INTELLIGENCE_INDEX_VERSION", "5.0"):
-            with self.assertRaises(ValueError):
-                sync.validate_source_model(raw, raw["slug"], "Intelligence Index v5.0.2")
+                sync.validate_source_model(raw, raw["slug"], index_source(version))
+
+    def test_changelog_does_not_verify_the_current_version(self):
+        raw = model_raw()
+        changelog = {"summary": "Intelligence Index v5.1 → v5.2: updated benchmarks"}
+        for text in (index_source("5.2", changelog=changelog), json.dumps(changelog)):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                sync.validate_source_model(raw, raw["slug"], text)
 
     def test_cost_per_task_evaluation_suite_is_checked(self):
         evaluations = [{"slug": s} for s in sorted(sync.V5_EVALUATIONS)]
-        label = f"Intelligence Index v{sync.INTELLIGENCE_INDEX_VERSION}"
+        label = index_source()
         raw = model_raw(intelligenceIndexCostPerTask={"evaluations": evaluations})
         sync.validate_source_model(raw, raw["slug"], label)
         old_suite = [{"slug": "terminalbench-4-0" if e["slug"] == "terminalbench-4-1"
                       else e["slug"]} for e in evaluations]
-        for invalid in (old_suite, evaluations[:-1], evaluations + [evaluations[0]]):
+        old_science = [{"slug": "critpt-v2-hard" if e["slug"] == "frontierphysics"
+                        else e["slug"]} for e in evaluations]
+        for invalid in (old_suite, old_science, evaluations[:-1], evaluations + [evaluations[0]]):
             with self.subTest(evaluations=invalid), self.assertRaises(ValueError):
                 raw["intelligenceIndexCostPerTask"]["evaluations"] = invalid
                 sync.validate_source_model(raw, raw["slug"], label)

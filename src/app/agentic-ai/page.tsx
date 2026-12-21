@@ -57,6 +57,7 @@ const PROVIDER_COLORS: Record<string, string> = {
   "Zhipu AI": "#6366f1",
   Xiaomi: "#ff6900",
   "Z AI": "#6366f1",
+  "Z.ai": "#6366f1",
   Tencent: "#0052d9",
   InclusionAI: "#a855f7",
   SpaceXAI: "#6b7280",
@@ -88,7 +89,7 @@ const METRICS: MetricDef[] = [
     testBadge: `AA v${aiModels.intelligenceIndexVersion}`,
     scale: "Higher is better; compare only within the same index version",
     fullDescription:
-      `Artificial Analysis Intelligence Index v${aiModels.intelligenceIndexVersion} incorporates nine evaluations in four equally weighted categories: Knowledge Work 25% (AA-Briefcase v1.1 15%, AutomationBench-AA 5%, GDP.pdf 5%); Coding 25% (FrontierCode 2.0 15%, Terminal-Bench 4.1 10%); Science 25% (Terminal-Bench-Science 0.1 15%, CritPt v2 hard subset 10%); General 25% (AA-Omniscience v1.1 accuracy 10% and non-hallucination 5%, HLE-Diamond 10%). v5.0.2 replaces Terminal-Bench 4.0 with 4.1's updated verifiers and regrades FrontierCode 2.0 with an updated trajectory scanner and judge review. Category weights are unchanged; local Coding now requires Terminal-Bench 4.1. 60% of the index uses private test sets or held-out answers. GDPval-AA, SciCode, and AA-LCR were removed from the index. We use AA's published overall score, not an average of our local category reconstructions. Scores and evaluation costs should only be compared within the same index version. Models without a current score remain tracked and unranked; missing is not zero.`,
+      `Artificial Analysis Intelligence Index v${aiModels.intelligenceIndexVersion} incorporates nine evaluations in four equally weighted categories: Knowledge Work 25% (AA-Briefcase v1.1 15%, AutomationBench-AA v1.5 5%, GDP.pdf v1.1 5%); Coding 25% (FrontierCode 2.0 15%, Terminal-Bench 4.1 10%); Science 25% (Terminal-Bench-Science 0.1 15%, FrontierPhysics 10%); General 25% (AA-Omniscience v1.1 accuracy 10% and non-hallucination 5%, HLE-Diamond 10%). We use AA's published overall score. Scores and evaluation costs should only be compared within the same index version. Models without a current score remain tracked and unranked; missing is not zero.`,
     officialUrl: "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
   },
   {
@@ -98,7 +99,7 @@ const METRICS: MetricDef[] = [
     testBadge: "Local v5",
     scale: "Higher is better (0–100)",
     fullDescription:
-      "Locally derived from Intelligence Index v5.0.2's Coding category: (60% FrontierCode 2.0 + 40% Terminal-Bench 4.1) × 100, reflecting their 15% and 10% overall weights. Both current component scores are required. FrontierCode 2.0 uses 132 private repository-change tasks with three attempts in Stirrup, regraded with the updated trajectory scanner and judge review. Terminal-Bench 4.1 uses the same 66 tasks as 4.0 with improved verifiers, scoring pass@1 over three repeats. This is not an official published composite and is not AA's separate Coding Agent Index. It never substitutes Terminal-Bench 4.0, FrontierCode 1.1, or the retired SciCode-based v4.3 formula.",
+      "Locally derived from the Intelligence Index Coding category: (60% FrontierCode 2.0 + 40% Terminal-Bench 4.1) × 100, reflecting their 15% and 10% overall weights. Both current component scores are required. FrontierCode 2.0 uses 132 private repository-change tasks with three attempts in Stirrup, regraded with the updated trajectory scanner and judge review. Terminal-Bench 4.1 uses the same 66 tasks as 4.0 with improved verifiers, scoring pass@1 over three repeats. This is not an official published composite and is not AA's separate Coding Agent Index. It never substitutes Terminal-Bench 4.0, FrontierCode 1.1, or the retired SciCode-based v4.3 formula.",
     officialUrl: "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
   },
   {
@@ -108,17 +109,17 @@ const METRICS: MetricDef[] = [
     testBadge: "Local v5",
     scale: "Higher is better (0–100)",
     fullDescription:
-      "Locally derived as (60% normalized AA-Briefcase v1.1 + 20% AutomationBench-AA + 20% GDP.pdf) × 100, matching the v5 Knowledge Work category's 15/5/5 overall weights. Briefcase Elo is normalized with clamp((Elo − 500) / 2000). All three components are required. This uses the current payload's Briefcase Elo, not AA's frozen-at-addition snapshot, so it is a local reconstruction rather than an official published category score. It replaces the old Agentic menu option; the legacy v4.3 Agentic field remains in the data for compatibility. GDPval-AA is now standalone and is not used here.",
+      "Locally derived as (60% normalized AA-Briefcase v1.1 + 20% AutomationBench-AA v1.5 + 20% GDP.pdf v1.1) × 100, matching the Knowledge Work category's 15/5/5 overall weights. Briefcase Elo is normalized with clamp((Elo − 500) / 2000). All three components are required. This uses the current payload's Briefcase Elo instead of AA's frozen-at-addition snapshot. GDPval-AA is a standalone metric.",
     officialUrl: "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
   },
   {
     key: "scienceIndex",
     label: "Scientific Capability",
-    description: "Locally derived v5 category: research workflows and tool-assisted physics",
+    description: "Locally derived v5 category: terminal research and physics workflows",
     testBadge: "Local v5",
     scale: "Higher is better (0–100)",
     fullDescription:
-      "Locally derived as (60% Terminal-Bench-Science 0.1 + 40% CritPt v2 hard subset) × 100, matching their 15% and 10% overall v5 weights. Both scores are required. Tests terminal-based scientific research workflows and difficult physics problems solved with a Python tool. This is not an official published composite and never substitutes legacy CritPt or Terminal-Bench 4.0/4.1 for these separate evaluations.",
+      "Locally derived as (60% Terminal-Bench-Science 0.1 + 40% FrontierPhysics) × 100, matching their 15% and 10% overall weights. Both scores are required. FrontierPhysics tests physics research workflows that produce results and a manuscript. CritPt v2 hard remains available as a separate benchmark.",
     officialUrl: "https://artificialanalysis.ai/methodology/intelligence-benchmarking#science",
   },
   {
@@ -152,6 +153,16 @@ const METRICS: MetricDef[] = [
     officialUrl: "https://artificialanalysis.ai/evaluations/terminal-bench-science",
   },
   {
+    key: "frontierPhysics",
+    label: "Physics Research Workflows",
+    description: "54 physics research tasks with structured results and a manuscript",
+    testBadge: "FrontierPhysics",
+    scale: "0.0 to 1.0 (mean rubric score)",
+    fullDescription:
+      "Artificial Analysis runs 54 private FrontierPhysics tasks in nine domains with three attempts per task. Agents review literature, run simulations or analyses, and submit results and a manuscript. Runs that pass the verifier and all blocking rubric criteria receive the mean quality rating from three reviewers; other runs score zero. Part of Intelligence Index v5.1 Science (10%).",
+    officialUrl: "https://artificialanalysis.ai/evaluations/frontierphysics",
+  },
+  {
     key: "hleDiamond",
     label: "HLE-Diamond",
     description: "Refined exam: 500 reasoning and 500 knowledge questions",
@@ -164,11 +175,11 @@ const METRICS: MetricDef[] = [
   {
     key: "critptV2Hard",
     label: "Tool-Assisted Physics Reasoning",
-    description: "Private 40-question hard subset of CritPt v2 with Python tools",
+    description: "Legacy index component: 40 hard physics questions with Python tools",
     testBadge: "CritPt v2 Hard",
     scale: "0.0 to 1.0 (accuracy, pass@1)",
     fullDescription:
-      "The fixed hard subset contains 40 of CritPt v2's 70 research-level physics problems, excluding 30 solved in every attempt by seven frontier models at launch. AA runs models in Stirrup with an offline Python sandbox for up to 50 turns, with five repeats scored by the official grading server. Part of Intelligence Index v5 Science (10%); v5.0.1 regrades all models with grading robustness improvements from the CritPt authors. This is not the full 70-question CritPt v2 score or legacy tool-free CritPt.",
+      "The fixed hard subset contains 40 of CritPt v2's 70 research-level physics problems, excluding 30 solved in every attempt by seven frontier models at launch. AA runs models in Stirrup with an offline Python sandbox for up to 50 turns, with five repeats scored by the official grading server. It contributed 10% of the overall Intelligence Index through v5.0.2. FrontierPhysics replaces it in v5.1; CritPt v2 hard is still available separately.",
     officialUrl: "https://artificialanalysis.ai/evaluations/critpt-v2?critpt-subset=hard",
   },
   {
@@ -335,10 +346,10 @@ const METRICS: MetricDef[] = [
     key: "gdpPdfAllPass",
     label: "GDP.pdf Document Q&A",
     description: "Free-form answers grounded in long PDFs across 10 domains",
-    testBadge: "GDP.pdf",
+    testBadge: "GDP.pdf v1.1",
     scale: "0.0 to 1.0 (all-pass rate)",
     fullDescription:
-      "GDP.pdf tests free-form answers grounded in long professional documents: 100 tasks across 10 domains, with five repeats. The headline metric is all-pass rate. Models receive extracted text and, when supported, page images; no browsing or tools. Part of Intelligence Index v5 Knowledge Work (5%), reduced from its 10% weight in v4.3. All evaluations are conducted independently by Artificial Analysis.",
+      "GDP.pdf v1.1 tests free-form answers grounded in long professional documents: 100 tasks across 10 domains, with five repeats. Models work with the original PDF using sandbox tools and may render pages if they support image input. The headline all-pass rate requires a majority of five judges to pass each criterion. Part of Intelligence Index v5.1 Knowledge Work (5%).",
     officialUrl: "https://artificialanalysis.ai/evaluations/gdp-pdf",
   },
   {
@@ -364,11 +375,11 @@ const METRICS: MetricDef[] = [
   {
     key: "automationBench",
     label: "SaaS Workflow Automation",
-    description: "Agentic task completion across simulated SaaS app environments (657 tasks)",
-    testBadge: "AutomationBench",
+    description: "Workflow completion across simulated SaaS apps (100 held-out tasks)",
+    testBadge: "AutomationBench-AA v1.5",
     scale: "0.0 to 1.0 (share of objectives completed)",
     fullDescription:
-      "Measures completion of 657 private SaaS workflow tasks across six domains using simulated Gmail, Google Sheets, Slack, Salesforce, Zendesk, Jira, and HubSpot. One run per task, up to 50 turns. Scores the share of objectives completed, with zero credit if any guardrail is violated. Developed by Zapier; evaluated independently by AA. Part of Intelligence Index v5 Knowledge Work (5%).",
+      "Measures completion of 100 private SaaS workflows across six domains using simulated apps and REST API tools. Three runs per task, up to 50 turns each. Scores the share of objectives completed, with zero credit if any guardrail is violated. Developed by Zapier and evaluated by AA. Part of Intelligence Index v5.1 Knowledge Work (5%).",
     officialUrl: "https://artificialanalysis.ai/evaluations/automationbench-aa",
   },
   {
@@ -1053,6 +1064,15 @@ const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
 // ---------------------------------------------------------------------------
 // Main page
 // ---------------------------------------------------------------------------
+function readSavedHiddenIds(savedHidden: string): Set<string> {
+  const ids = new Set<string>(JSON.parse(savedHidden));
+  // AA moved the September 10 release to its dated slug and reused the old URL.
+  if (ids.delete("deepseek-v4-1-flash")) {
+    ids.add("deepseek-v4-1-flash-0910");
+  }
+  return ids;
+}
+
 export default function AgenticAIPage() {
   const models = aiModels.models;
   const [selectedMetric, setSelectedMetric] = useState("intelligenceIndex");
@@ -1073,15 +1093,14 @@ export default function AgenticAIPage() {
       const savedVersion = localStorage.getItem("filterVersion");
       const savedHidden = localStorage.getItem("hiddenModelIds");
       if (savedVersion === String(FILTER_VERSION) && savedHidden) {
-        // Same version — respect the user's saved selection as-is
-        setHiddenModelIds(new Set(JSON.parse(savedHidden)));
+        setHiddenModelIds(readSavedHiddenIds(savedHidden));
       } else {
         // New version or first visit — apply defaults, preserving any
         // existing user-hidden IDs so customizations aren't lost.
         let preserved = new Set<string>();
         if (savedHidden) {
           try {
-            preserved = new Set(JSON.parse(savedHidden));
+            preserved = readSavedHiddenIds(savedHidden);
           } catch {
             // invalid JSON — start fresh
           }
@@ -1187,12 +1206,12 @@ export default function AgenticAIPage() {
         <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
           <p>
             <strong>Intelligence Index v{aiModels.intelligenceIndexVersion}:</strong>{" "}
-            {v5EvaluatedCount} of {models.length} tracked models have an overall v5 score.
+            {v5EvaluatedCount} of {models.length} tracked models have an overall v{aiModels.intelligenceIndexVersion} score.
             Models without one remain available for individual benchmarks; missing results are not zero.
             Compare scores and evaluation costs only within the same index version.
           </p>
           <p className="mt-1 text-xs">
-            v5.0.2 adopts Terminal-Bench 4.1 and regrades FrontierCode 2.0; use current scores rather than older snapshots.{" "}
+            v5.1 adds FrontierPhysics and updates AutomationBench-AA and GDP.pdf.{" "}
             Category scores are locally derived. Code2Video-AA is a separate evaluation,
             not part of v5, and uses its own estimated API costs.
           </p>

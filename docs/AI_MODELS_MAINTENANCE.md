@@ -1,6 +1,6 @@
 # Maintaining the AI model benchmarks
 
-**Agent handoff — last reviewed December 12, 2026.** Read this before adding models, changing default visibility, or repairing an Artificial Analysis (AA) sync. This guide is tracked in Git and does not require previous chat history. Local `AGENTS.md` is gitignored and is not available in a fresh clone.
+**Agent handoff — last reviewed December 21, 2026.** Read this before adding models, changing default visibility, or repairing an Artificial Analysis (AA) sync. This guide is tracked in Git and does not require previous chat history. Local `AGENTS.md` is gitignored and is not available in a fresh clone.
 
 ## Source of truth and files
 
@@ -19,9 +19,13 @@ Read the current files rather than carrying model counts, rankings, or filter ve
 
 Routine model additions usually change the sync script, generated JSON, and metrics-reference header. Visibility changes also affect `page.tsx`; a new provider may need both color palettes updated. Do not change unrelated publications, CV, or GitHub data.
 
-### Current methodology: Intelligence Index v5.0.2
+### Current methodology: Intelligence Index v5.1
 
-The December 7 update was approved with Tencent Hy4 Flash, Qwen4 35B A3B, GLM-5.4 (Max/High/Low, including the user's same-day High follow-up), MiniMax-M4, and Ling 3.2 Flash. AA's v5.0.2 replaces Terminal-Bench 4.0 with 4.1's improved verifiers and regrades FrontierCode 2.0 using an updated trajectory scanner and judge review. Category weights remain unchanged; local Coding now requires `terminalbenchV41`, never 4.0. Require the **exact** source version (not a substring/prefix match); record `intelligenceIndexVersion: "5.0.2"` and `local-v5.0.2` category versions. UI and cost labels read the dataset's version. Do not mix older snapshot values into the refreshed methodology or add unrelated benchmarks merely because the current source offers them.
+The Muse Glimmer 1.5 refresh adds `muse-glimmer-1-5` (Meta, xhigh), its only published effort and default-visible. Its prices and evaluation costs are unavailable. AA's v5.1 replaces CritPt v2 hard with FrontierPhysics and updates AutomationBench-AA to v1.5 and GDP.pdf to v1.1, at the same weights. Require the **exact** active source catalog version and record `intelligenceIndexVersion: "5.1"` and `local-v5.1` category versions. UI and cost labels read the dataset's version. Do not mix older snapshot values into the refreshed methodology.
+
+The same refresh retains the September 10 DeepSeek V4.1 Flash record under `deepseek-v4-1-flash-0910`, because AA reassigned its undated slug to the December 14 model. The dated slug matches the original Code2Video-AA result as well. The page migrates saved hidden IDs when loading the selection. AA also renamed the GLM creator to `Z.ai`, which uses the existing color in both palettes.
+
+The December 7 update adopted v5.0.2 with Tencent Hy4 Flash, Qwen4 35B A3B, GLM-5.4 (Max/High/Low), MiniMax-M4, and Ling 3.2 Flash. It switched Coding to Terminal-Bench 4.1 and FrontierCode 2.0's regraded scores; those components continue in v5.1.
 
 GLM Low became verifiable after the initial review; High was subsequently verified and requested before final live verification. Max is default-visible; High/Low are default-hidden (filter version 24) and temporarily enabled in Family view, connected Low → High → Max. All three retain their exact effort-specific costs. The other four new releases are default-visible. Ling initially lacked token prices/evaluation costs, but that gap was resolved on December 8 (see below). MiniMax-M3 now shares the verified Code2Video score-only exception described below. Read current counts, versions, and source coverage from the actual files.
 
@@ -149,13 +153,13 @@ Before committing:
 - Investigate coverage losses against AA's **full** HTML/RSC model objects. AA can legitimately withdraw prices or costs for deprecated models; record verified losses rather than filling them with stale values or zeros. The October 23 refresh, for example, confirmed missing Gemini 3.7 medium/low prices and high-effort evaluation costs in both live sources.
 - Missing values remain `null`. A real benchmark zero is not the same as missing data. Models with null intelligence are retained but unranked. Scatter plots require a metric and a non-null/nonzero value for the selected cost basis; a model without pricing can still appear in bar rankings.
 
-**Guards:** The original 90% fetched-row backstop remains. `validate_models()` additionally requires **every target exactly once**, complete per-row schema/metadata, finite values, valid category ranges, and correct rank ordering **before writing**. `validate_output()` repeats those checks and verifies methodology metadata after the write. Fetching all rows does not imply benchmark coverage: null v5 scores are valid when verified against AA. The source guard checks the live v5 label and, when populated, the exact nine evaluation slugs. Empty source evaluation-cost arrays can coexist with valid scores. Do not weaken these checks or commit an unexplained coverage loss.
+**Guards:** The original 90% fetched-row backstop remains. `validate_models()` additionally requires **every target exactly once**, complete per-row schema/metadata, finite values, valid category ranges, and correct rank ordering **before writing**. `validate_output()` repeats those checks and verifies methodology metadata after the write. Fetching all rows does not imply benchmark coverage: null v5 scores are valid when verified against AA. The source guard checks the active Intelligence Index entry in `generalEvaluations` and, when populated, the exact nine evaluation slugs. Historical version strings in the changelog are not evidence of the active version. Empty source evaluation-cost arrays can coexist with valid scores. Do not weaken these checks or commit an unexplained coverage loss.
 
 Update the metrics reference's `Last Updated` from the JSON's sync date and `Models Tracked` from the actual count before running the check below. Do not change the reported sync date for a documentation-only edit.
 
 ### Reusable pre-commit validation
 
-Run **before committing**, while `HEAD` still identifies the pre-sync baseline. Replace `new-model-slug` with all approved new slugs, separated by spaces. For a filter-only change, pass no slugs. The example deliberately allows no removals; handle approved retirements with an explicit review, not by deleting assertions. If `HEAD` moved after the baseline was recorded, set `AI_MODELS_BASELINE` to that original commit.
+Run **before committing**, while `HEAD` still identifies the pre-sync baseline. Replace `new-model-slug` with all approved new slugs, separated by spaces. For a filter-only change, pass no slugs. The example deliberately allows no removals; review any approved retirement or verified slug move explicitly. If `HEAD` moved after the baseline was recorded, set `AI_MODELS_BASELINE` to that original commit.
 
 ```bash
 python3 -B - new-model-slug <<'PY'
@@ -197,10 +201,10 @@ required = {"id", "name", "shortName", "provider", "intelligenceIndex",
             "inputPrice", "outputPrice", "blendedPrice", "costToRunIndex",
             "costPerTask", "codingIndex", "knowledgeWorkIndex", "scienceIndex",
             "generalIndex", "agenticIndex", "frontierCode20", "terminalbenchV41", "terminalbenchScience",
-            "hleDiamond", "critptV2Hard", "omniscienceAccuracy",
+            "hleDiamond", "critptV2Hard", "frontierPhysics", "omniscienceAccuracy",
             "omniscienceHallucinationRate", "code2videoElo", "code2videoEloInterval",
             "code2videoCostToRun", "code2videoCostPerTask", "url"}
-assert after["intelligenceIndexVersion"] == "5.0.2"
+assert after["intelligenceIndexVersion"] == "5.1"
 for m in rows:
     assert required <= m.keys(), f"Missing schema fields: {m['id']}"
     assert m["name"] and m["shortName"] and m["provider"]
@@ -305,7 +309,8 @@ Report the actual commit, push/build status, model count, requested visibility, 
 - **July 2026:** snake_case fields moved to camelCase, creator lists to a single `creator` object, and evaluation cost `total_cost` to `total`. Keep compatibility reads in `clean_model`.
 - **October 2026:** pages can contain `initialModels[]` or legacy `currentModel` data. The script tries `_extract_from_initial_models` first, then `_extract_model_legacy`. Nested release summaries also carry slugs/intelligence; they are not full model rows. Payload-size/search limits and layout changes can cause parser failures even when the page has evaluations.
 - Raw `terminalBench21`, `terminalBench40`, and `terminalBench41` are accepted alongside `terminalbenchV21/V40/V41` and older snake_case fields. Generated JSON retains all three as separate keys. 4.0 is legacy as of v5.0.2; never alias it to 4.1. v5 explicitly adds `terminalBenchScience` → `terminalbenchScience`, `frontierCode20`, `hleDiamond`, and `critptAgenticHard` → `critptV2Hard`. These are separate benchmarks, not aliases for older ones.
-- Coding is now `(0.6 * frontierCode20 + 0.4 * terminalbenchV41) * 100`. Never fall back to Terminal-Bench 4.0, FrontierCode 1.1, SciCode, or an unversioned source composite. Knowledge Work is `(0.6 * briefcaseNorm + 0.2 * automationBench + 0.2 * gdpPdfAllPass) * 100`; Science is `(0.6 * terminalbenchScience + 0.4 * critptV2Hard) * 100`; General is `(0.4 * omniscienceAccuracy + 0.2 * (1 - omniscienceHallucinationRate) + 0.4 * hleDiamond) * 100`. Every component is required, while real zeros remain valid.
+- The v5.1 payload uses `frontiercode20` for FrontierCode 2.0 and `automationbenchPartialScore` for AutomationBench-AA v1.5. `gdpPdfAllPass` now reports GDP.pdf v1.1. `frontierphysics` → `frontierPhysics` is the new Science component; `critptV2Hard` remains standalone.
+- Coding is `(0.6 * frontierCode20 + 0.4 * terminalbenchV41) * 100`. Never fall back to Terminal-Bench 4.0, FrontierCode 1.1, SciCode, or an unversioned source composite. Knowledge Work is `(0.6 * briefcaseNorm + 0.2 * automationBench + 0.2 * gdpPdfAllPass) * 100`; Science is `(0.6 * terminalbenchScience + 0.4 * frontierPhysics) * 100`; General is `(0.4 * omniscienceAccuracy + 0.2 * (1 - omniscienceHallucinationRate) + 0.4 * hleDiamond) * 100`. Every component is required, while real zeros remain valid.
 - The exact current evaluation suite is checked independently in both `intelligenceIndexEvaluations` and `intelligenceIndexCostPerTask.evaluations` when nonempty. AA now commonly publishes only the latter. Missing/empty cost rows can still coexist with a valid score; do not infer score coverage from them.
 - The legacy `agenticIndex` formula remains `(0.5 * briefcaseNorm + 1/3 * gdpvalNorm + 1/6 * automationBench) * 100` for compatibility only. Elo normalization is clamped to `[0, 1]` using `(Elo - 500) / 2000`; legacy GDPval uses `gdpvalNormalized` when present. Current Knowledge Work uses the live Briefcase Elo rather than AA's frozen-at-addition snapshot.
 - `omniscience` is now **v1.1**, although AA reused the raw key. Its accuracy and hallucination-rate inputs are extracted separately; do not recreate them from the headline Index or reuse v1 scores.

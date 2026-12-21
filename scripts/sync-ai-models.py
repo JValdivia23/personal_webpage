@@ -53,12 +53,12 @@ TARGET_URL = (
     "gpt-6-3-astra,gpt-6-3-astra-persistent,gpt-6-3-astra-xhigh,gpt-6-3-astra-high,gpt-6-3-astra-medium,gpt-6-3-astra-low,"
     "gpt-6-luna,gpt-6-luna-xhigh,gpt-6-luna-high,gpt-6-luna-medium,gpt-6-luna-low,gpt-6-luna-non-reasoning,"
     "gpt-6-astra,gpt-6-astra-xhigh,gpt-6-astra-high,gpt-6-astra-medium,gpt-6-astra-low,"
-    "muse-spark,muse-spark-1-2,muse-spark-1-3,muse-spark-1-3-xhigh,muse-spark-open,muse-ember,muse-ember-xhigh,muse-ember-1-1,muse-wonder,muse-wonder-full,"
+    "muse-spark,muse-spark-1-2,muse-spark-1-3,muse-spark-1-3-xhigh,muse-spark-open,muse-ember,muse-ember-xhigh,muse-ember-1-1,muse-wonder,muse-wonder-full,muse-glimmer-1-5,"
     "gemini-3-1-pro-preview,gemini-3-5-flash,gemini-3-6-flash,gemini-3-7-flash,gemini-3-7-flash-medium,gemini-3-7-flash-low,gemini-3-8-flash,gemini-3-8-flash-medium,gemini-3-8-flash-low,gemini-4-argon,gemini-4-carbon,"
     "gemini-4-hydrogen,gemini-4-hydrogen-high,gemini-4-hydrogen-medium,gemini-4-hydrogen-low,"
     "gemini-4-neon,gemini-4-neon-high,gemini-4-neon-medium,gemini-4-neon-low,"
     "claude-sonnet-4-6-adaptive,claude-sonnet-5,claude-sonnet-5-5,claude-sonnet-5-5-xhigh,claude-sonnet-5-5-high,claude-sonnet-5-5-medium,claude-sonnet-5-5-low,claude-haiku-5-5,claude-haiku-5-5-xhigh,claude-haiku-5-5-high,claude-haiku-5-5-medium,claude-haiku-5-5-low,claude-opus-4-7,claude-opus-4-8,claude-opus-5,claude-opus-5-5,claude-opus-5-5-xhigh,claude-opus-5-5-high,claude-opus-5-5-medium,claude-opus-5-5-low,"
-    "deepseek-v4-flash,deepseek-v4-flash-vision,deepseek-v4-pro,deepseek-v4-1-flash,deepseek-v4-1-flash-1017,"
+    "deepseek-v4-flash,deepseek-v4-flash-vision,deepseek-v4-pro,deepseek-v4-1-flash-0910,deepseek-v4-1-flash-1017,"
     "deepseek-v3-2-reasoning,grok-4-20,grok-4-3,grok-4-5,grok-4-6,grok-4-7,grok-4-7-high,minimax-m2-7,minimax-m3,minimax-m3-1-flash,minimax-m4,"
     "nvidia-nemotron-3-super-120b-a12b,nvidia-nemotron-3-ultra-550b-a55b,"
     "kimi-k2-6,kimi-k3,kimi-k3-1-pro,mimo-v2-omni,mimo-v2-5-pro,mimo-v2-5-0424,mimo-v2-pro,mimo-v2-6-pro,mimo-v2-6-flash,"
@@ -74,10 +74,10 @@ DISPLAY_NAMES = {
 }
 
 MIN_MODELS = 5
-INTELLIGENCE_INDEX_VERSION = "5.0.2"
+INTELLIGENCE_INDEX_VERSION = "5.1"
 V5_EVALUATIONS = frozenset({
     "aa-briefcase", "automationbench-aa", "gdp-pdf", "frontiercode-2-0",
-    "terminalbench-4-1", "terminal-bench-science", "critpt-v2-hard",
+    "terminalbench-4-1", "terminal-bench-science", "frontierphysics",
     "omniscience", "hle-diamond",
 })
 CODE2VIDEO_URL = "https://artificialanalysis.ai/evaluations/code2video-aa"
@@ -89,10 +89,10 @@ CODE2VIDEO_SCORE_ONLY_EXCEPTIONS = frozenset({
     "nvidia-nemotron-3-ultra-550b-a55b", "minimax-m3",
 })
 METRIC_VERSIONS = {
-    "codingIndex": "local-v5.0.2",
-    "knowledgeWorkIndex": "local-v5.0.2",
-    "scienceIndex": "local-v5.0.2",
-    "generalIndex": "local-v5.0.2",
+    "codingIndex": "local-v5.1",
+    "knowledgeWorkIndex": "local-v5.1",
+    "scienceIndex": "local-v5.1",
+    "generalIndex": "local-v5.1",
     "agenticIndex": "legacy-local-v4.3",
     "omniscience": "1.1",
     "hle": "legacy-HLE",
@@ -100,8 +100,11 @@ METRIC_VERSIONS = {
     "frontierCode20": "2.0",
     "terminalbenchV41": "4.1",
     "terminalbenchScience": "0.1.0",
+    "frontierPhysics": "FrontierPhysics",
     "hleDiamond": "HLE-Diamond",
     "critptV2Hard": "2-hard",
+    "automationBench": "1.5",
+    "gdpPdfAllPass": "1.1",
     "code2videoElo": "Code2Video-AA",
 }
 
@@ -148,9 +151,16 @@ def validate_source_model(raw: dict, slug: str, text: str) -> None:
     """Fail closed on summaries, wrong identities, or a changed index suite."""
     if not _is_full_model(raw, slug):
         raise ValueError(f"No full matching model object for {slug}")
-    # Require the full version, never a prefix (e.g. v5.0 matching v5.0.2).
-    version_label = r"\bIntelligence Index v" + re.escape(INTELLIGENCE_INDEX_VERSION) + r"(?![\w.-])"
-    if not re.search(version_label, text):
+    # The changelog mentions past versions. Read the current evaluation catalog,
+    # which is present even when the model has no overall score or cost data.
+    index_names = {
+        entry.get("name")
+        for evaluations in _property_values(text, "generalEvaluations")
+        if isinstance(evaluations, list)
+        for entry in evaluations
+        if isinstance(entry, dict) and entry.get("href") == "/evaluations/artificial-analysis-intelligence-index"
+    }
+    if index_names != {f"Artificial Analysis Intelligence Index v{INTELLIGENCE_INDEX_VERSION}"}:
         raise ValueError(f"Unverified Intelligence Index version for {slug}")
     cost_per_task = raw.get("intelligenceIndexCostPerTask") or {}
     for evaluations in (raw.get("intelligenceIndexEvaluations"), cost_per_task.get("evaluations")):
@@ -475,7 +485,7 @@ def clean_model(raw: dict) -> dict | None:
             briefcase_elo = overall.get("elo")
 
     gdpval = raw.get("gdpval")
-    automation = raw.get("automationBenchPartialScore")
+    automation = raw.get("automationbenchPartialScore", raw.get("automationBenchPartialScore"))
     tb21 = raw.get("terminalbenchV21", raw.get("terminalBench21", raw.get("terminalbench_v2_1")))
     tb40 = raw.get("terminalbenchV40", raw.get("terminalBench40", raw.get("terminalbench_v4_0")))
     tb41 = raw.get("terminalbenchV41", raw.get("terminalBench41", raw.get("terminalbench_v4_1")))
@@ -483,8 +493,9 @@ def clean_model(raw: dict) -> dict | None:
 
     # v5 category reconstructions are local, not AA's Coding Agent Index or
     # published composites. Never fall back to a different benchmark version.
-    frontier_code = raw.get("frontierCode20", raw.get("frontier_code_2_0"))
+    frontier_code = raw.get("frontiercode20", raw.get("frontierCode20", raw.get("frontier_code_2_0")))
     terminal_science = raw.get("terminalBenchScience", raw.get("terminal_bench_science"))
+    frontier_physics = raw.get("frontierphysics")
     hle_diamond = raw.get("hleDiamond", raw.get("hle_diamond"))
     critpt_hard = raw.get("critptAgenticHard", raw.get("critpt_agentic_hard"))
     omniscience_accuracy = raw.get("omniscienceAccuracy", raw.get("omniscience_accuracy"))
@@ -504,7 +515,7 @@ def clean_model(raw: dict) -> dict | None:
     knowledge_work_index = weighted_category(
         (0.6, briefcase_n), (0.2, automation), (0.2, raw.get("gdpPdfAllPass")),
     )
-    science_index = weighted_category((0.6, terminal_science), (0.4, critpt_hard))
+    science_index = weighted_category((0.6, terminal_science), (0.4, frontier_physics))
     general_index = weighted_category(
         (0.4, omniscience_accuracy),
         (0.2, 1 - omniscience_hallucination if omniscience_hallucination is not None else None),
@@ -574,6 +585,7 @@ def clean_model(raw: dict) -> dict | None:
         "terminalbenchV41": tb41,
         "frontierCode20": frontier_code,
         "terminalbenchScience": terminal_science,
+        "frontierPhysics": frontier_physics,
         "hleDiamond": hle_diamond,
         "critptV2Hard": critpt_hard,
         "gdpPdfAllPass": raw.get("gdpPdfAllPass"),
@@ -813,7 +825,8 @@ def validate_models(models: list[dict]) -> tuple[bool, str]:
         "id", "name", "shortName", "provider", "intelligenceIndex", "contextWindow",
         "inputPrice", "outputPrice", "blendedPrice", "costToRunIndex", "costPerTask",
         "codingIndex", "knowledgeWorkIndex", "scienceIndex", "generalIndex", "agenticIndex",
-        "frontierCode20", "terminalbenchV40", "terminalbenchV41", "terminalbenchScience", "hleDiamond",
+        "frontierCode20", "terminalbenchV40", "terminalbenchV41", "terminalbenchScience",
+        "frontierPhysics", "hleDiamond",
         "critptV2Hard", "omniscienceAccuracy", "omniscienceHallucinationRate",
         "code2videoElo", "code2videoEloInterval", "code2videoCostToRun", "code2videoCostPerTask",
     }
