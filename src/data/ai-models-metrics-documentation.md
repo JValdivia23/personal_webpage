@@ -2,7 +2,7 @@
 
 **Source:** [Artificial Analysis](https://artificialanalysis.ai)\
 **Last Updated:** 2026-12-21\
-**Models Tracked:** 190 leading LLMs\
+**Models Tracked:** 192 leading LLMs\
 **Intelligence Index Version:** v5.1 (see [current update](#intelligence-index-v51-december-2026) and [v5 migration notes](#intelligence-index-v5-october-2026))
 
 **Agent maintenance:** Start with the tracked [AI Models Maintenance guide](../../docs/AI_MODELS_MAINTENANCE.md) for setup, model additions, variants/defaults, parser troubleshooting, validation, and release instructions. This file is the metric reference, not the full operational checklist.
@@ -112,6 +112,12 @@ AA reassigned `deepseek-v4-1-flash` to the December 14 release. The existing Sep
 Helium Xhigh and both Claude Max variants are visible by default. Filter version 26 applies the twelve new default-hidden IDs. AA publishes v5.1 scores, token prices, and effort-specific Intelligence Index evaluation costs for all fifteen entries. Code2Video-AA has no published result for these entries.
 
 This snapshot tracks 190 models, with 83 overall scores and 81 sets of Intelligence Index evaluation costs.
+
+### DeepSeek V4.1 Flash 1214 addition (December 21, 2026)
+
+The [December 14 release](https://artificialanalysis.ai/models/deepseek-v4-1-flash) adds Max and High, both with open weights, a 1M-token context window, and separate v5.1 scores and evaluation costs. Max is visible by default; filter version 27 makes High available through Models and Family view. Neither effort has a published Code2Video-AA result.
+
+The September and October releases retain their dated slugs. Saved selections from before filter version 27 that reference the undated slug still apply to the September release; new selections use it for the 1214 Max variant.
 
 ---
 

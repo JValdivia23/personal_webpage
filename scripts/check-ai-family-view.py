@@ -160,6 +160,7 @@ def check_effort_families(browser, url):
         ("Google", "Gemini Helium", "xhigh", 5),
         ("Anthropic", "Claude Opus 5.6", "max", 5),
         ("Anthropic", "Claude Sonnet 5.6", "max", 5),
+        ("DeepSeek", "DeepSeek V4.1 Flash 1214", "max", 2),
         ("Z.ai", "GLM-5.4", "max", 3),
         ("Meta", "Muse Ember", "max", 2),
         ("Meta", "Muse Ember 1.1", "max", 1),
@@ -286,13 +287,15 @@ def main():
             browser = playwright.chromium.launch(headless=True)
             run_context(browser, args.url)
             print("PASS: fresh defaults, shared family selection, actual connections, all cost modes/categories, mode restore")
-            # Max-only saved choices plus one deliberately selected non-reasoning
-            # variant. Unselected families must remain absent.
-            selected = {"claude-fable-5-2", "gpt-6-1-terra", "gpt-6-1-terra-non-reasoning", "muse-ember"}
+            # Keep the September DeepSeek selected and the 1214 release hidden.
+            selected = {
+                "claude-fable-5-2", "gpt-6-1-terra", "gpt-6-1-terra-non-reasoning",
+                "muse-ember", "deepseek-v4-1-flash-0910",
+            }
             run_context(browser, args.url, {model["id"] for model in MODELS} - selected)
-            print("PASS: saved max-only selection and explicit non-reasoning override")
+            print("PASS: saved max-only selection, non-reasoning override, and independent DeepSeek release toggles")
             run_context(browser, args.url, {"muse-ember", "deepseek-v4-1-flash"},
-                        saved_version=str(int(FILTER_VERSION) - 1),
+                        saved_version="25",
                         expected_hidden=DEFAULT_HIDDEN | {"muse-ember", "deepseek-v4-1-flash-0910"})
             print("PASS: filter-version migration applies defaults and preserves hidden selections across the DeepSeek slug change")
             run_context(browser, args.url, mobile=True)

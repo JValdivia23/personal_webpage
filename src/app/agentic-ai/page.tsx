@@ -926,11 +926,13 @@ function ModelFilterPanel({
 // On version mismatch, the saved selection is merged with the new defaults
 // (preserving saved hidden IDs, but reapplying default-hidden IDs). On version match, the saved
 // selection is loaded as-is.
-const FILTER_VERSION = 26;
+const FILTER_VERSION = 27;
 const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
   // GLM-5.4 — Max by default; High/Low are available individually and in Family view.
   "glm-5-4-high",
   "glm-5-4-low",
+  // DeepSeek V4.1 Flash 1214 — Max by default
+  "deepseek-v4-1-flash-1214-high",
   // GPT-5.6 Sol variants (high/medium/low/non-reasoning hidden; max visible, xhigh hidden)
   "gpt-5-6-sol-high",
   "gpt-5-6-sol-medium",
@@ -1079,15 +1081,6 @@ const DEFAULT_HIDDEN_IDS: Set<string> = new Set([
 // ---------------------------------------------------------------------------
 // Main page
 // ---------------------------------------------------------------------------
-function readSavedHiddenIds(savedHidden: string): Set<string> {
-  const ids = new Set<string>(JSON.parse(savedHidden));
-  // AA moved the September 10 release to its dated slug and reused the old URL.
-  if (ids.delete("deepseek-v4-1-flash")) {
-    ids.add("deepseek-v4-1-flash-0910");
-  }
-  return ids;
-}
-
 export default function AgenticAIPage() {
   const models = aiModels.models;
   const [selectedMetric, setSelectedMetric] = useState("intelligenceIndex");
@@ -1108,22 +1101,27 @@ export default function AgenticAIPage() {
       const savedVersion = localStorage.getItem("filterVersion");
       const savedHidden = localStorage.getItem("hiddenModelIds");
       if (savedVersion === String(FILTER_VERSION) && savedHidden) {
-        setHiddenModelIds(readSavedHiddenIds(savedHidden));
+        setHiddenModelIds(new Set<string>(JSON.parse(savedHidden)));
       } else {
         // New version or first visit — apply defaults, preserving any
         // existing user-hidden IDs so customizations aren't lost.
         let preserved = new Set<string>();
         if (savedHidden) {
           try {
-            preserved = readSavedHiddenIds(savedHidden);
+            preserved = new Set<string>(JSON.parse(savedHidden));
           } catch {
             // invalid JSON — start fresh
           }
         }
+        // The undated DeepSeek ID belonged to the September release in saved
+        // selections before version 27, when we first tracked the 1214 release.
+        if ((Number(savedVersion) || 0) < 27 && preserved.delete("deepseek-v4-1-flash")) {
+          preserved.add("deepseek-v4-1-flash-0910");
+        }
         const merged = new Set([...preserved, ...DEFAULT_HIDDEN_IDS]);
         setHiddenModelIds(merged);
-        localStorage.setItem("filterVersion", String(FILTER_VERSION));
         localStorage.setItem("hiddenModelIds", JSON.stringify([...merged]));
+        localStorage.setItem("filterVersion", String(FILTER_VERSION));
       }
     } catch {
       // localStorage unavailable — fall back to defaults in-memory

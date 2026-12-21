@@ -62,6 +62,7 @@ TARGET_URL = (
     "claude-opus-5-6,claude-opus-5-6-xhigh,claude-opus-5-6-high,claude-opus-5-6-medium,claude-opus-5-6-low,"
     "claude-sonnet-5-6,claude-sonnet-5-6-xhigh,claude-sonnet-5-6-high,claude-sonnet-5-6-medium,claude-sonnet-5-6-low,"
     "deepseek-v4-flash,deepseek-v4-flash-vision,deepseek-v4-pro,deepseek-v4-1-flash-0910,deepseek-v4-1-flash-1017,"
+    "deepseek-v4-1-flash,deepseek-v4-1-flash-1214-high,"
     "deepseek-v3-2-reasoning,grok-4-20,grok-4-3,grok-4-5,grok-4-6,grok-4-7,grok-4-7-high,minimax-m2-7,minimax-m3,minimax-m3-1-flash,minimax-m4,"
     "nvidia-nemotron-3-super-120b-a12b,nvidia-nemotron-3-ultra-550b-a55b,"
     "kimi-k2-6,kimi-k3,kimi-k3-1-pro,mimo-v2-omni,mimo-v2-5-pro,mimo-v2-5-0424,mimo-v2-pro,mimo-v2-6-pro,mimo-v2-6-flash,"

@@ -23,9 +23,11 @@ Routine model additions usually change the sync script, generated JSON, and metr
 
 The Muse Glimmer 1.5 refresh adds `muse-glimmer-1-5` (Meta, xhigh), its only published effort and default-visible. Its prices and evaluation costs are unavailable. AA's v5.1 replaces CritPt v2 hard with FrontierPhysics and updates AutomationBench-AA to v1.5 and GDP.pdf to v1.1, at the same weights. Require the **exact** active source catalog version and record `intelligenceIndexVersion: "5.1"` and `local-v5.1` category versions. UI and cost labels read the dataset's version. Do not mix older snapshot values into the refreshed methodology.
 
-The same refresh retains the September 10 DeepSeek V4.1 Flash record under `deepseek-v4-1-flash-0910`, because AA reassigned its undated slug to the December 14 model. The dated slug matches the original Code2Video-AA result as well. The page migrates saved hidden IDs when loading the selection. AA also renamed the GLM creator to `Z.ai`, which uses the existing color in both palettes.
+The same refresh retains the September 10 DeepSeek V4.1 Flash record under `deepseek-v4-1-flash-0910`, because AA reassigned its undated slug to the December 14 model. The dated slug matches the original Code2Video-AA result as well. AA also renamed the GLM creator to `Z.ai`, which uses the existing color in both palettes.
 
 The Gemini Helium, Claude Opus 5.6, and Claude Sonnet 5.6 addition tracks five efforts per family. Helium Xhigh and both Claude Max efforts are default-visible; filter version 26 hides the other twelve by default. Helium Minimal is ordered before Low in Family view. Keep the Claude fallback labels and each effort's own evaluation costs.
+
+DeepSeek V4.1 Flash 1214 uses `deepseek-v4-1-flash` for Max and `deepseek-v4-1-flash-1214-high` for High. Filter version 27 makes Max default-visible and hides High. Migrate saved references to the undated ID to the September slug only for filter versions earlier than 27, so users can hide the 1214 release independently.
 
 The December 7 update adopted v5.0.2 with Tencent Hy4 Flash, Qwen4 35B A3B, GLM-5.4 (Max/High/Low), MiniMax-M4, and Ling 3.2 Flash. It switched Coding to Terminal-Bench 4.1 and FrontierCode 2.0's regraded scores; those components continue in v5.1.
 
